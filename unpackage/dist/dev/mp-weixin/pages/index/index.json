@@ -1,0 +1,10 @@
+{
+  "navigationBarTitleText": "开始点餐",
+  "disableScroll": true,
+  "usingComponents": {
+    "actions": "./components/actions/actions",
+    "product-modal": "./components/product-modal/product-modal",
+    "cart-bar": "./components/cartbar/cartbar",
+    "search": "./components/search/search"
+  }
+}

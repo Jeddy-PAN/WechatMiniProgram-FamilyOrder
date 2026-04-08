@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "详情",
+  "usingComponents": {
+    "list-cell": "../../components/list-cell/list-cell"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "成员设置",
+  "usingComponents": {
+    "list-cell": "../../components/list-cell/list-cell"
+  }
+}

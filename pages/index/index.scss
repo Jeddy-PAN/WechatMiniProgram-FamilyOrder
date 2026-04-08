@@ -1,0 +1,340 @@
+.container {
+	background: #f8fcf7;
+	display: flex;
+	flex-direction: column;
+}
+
+.header {
+	z-index: 10;
+	padding-bottom: 18rpx;
+	background: linear-gradient(180deg, #ffffff 0%, #f7fbf6 100%);
+	box-shadow: 0 12rpx 28rpx rgba(128, 164, 132, 0.08);
+
+	.search-box {
+		height: 100rpx;
+		padding: 20rpx 40rpx;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+
+		.search-input {
+			height: 60rpx;
+			width: 100%;
+			background-color: #f5faf4;
+			font-size: $font-size-base;
+			border-radius: 50rem !important;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			color: #7a9280;
+			border: 1rpx solid #e5efe4;
+
+			.search-icon {
+				width: 30rpx;
+				height: 30rpx;
+				margin-right: 10rpx;
+			}
+		}
+	}
+
+	.center {
+		padding: 10rpx 40rpx 0;
+		display: flex;
+		flex-direction: column;
+		background: #ffffff;
+		border-radius: 30rpx;
+		margin: 0 30rpx;
+		border: 1rpx solid #e8f1e7;
+		box-shadow: 0 12rpx 28rpx rgba(128, 164, 132, 0.1);
+
+		.store {
+			display: flex;
+			align-items: flex-start;
+			justify-content: space-between;
+			padding: 24rpx 18rpx 10rpx 24rpx;
+
+			.title {
+				flex: 0 1 calc(100% - 258rpx);
+				display: flex;
+				align-items: center;
+				font-size: $font-size-lg;
+				color: #264436;
+				font-weight: 700;
+				overflow: hidden;
+				
+				.address {
+					flex: 1;
+					overflow: hidden;
+					text-overflow: ellipsis;
+					white-space: nowrap;
+					padding-right: 8rpx;
+				}
+				
+				.left-icon {
+					flex-shrink: 0;
+					width: 28rpx;
+					height: 28rpx;
+					margin: 8rpx 10rpx 0 0;
+				}
+
+				.right-icon {
+					flex-shrink: 0;
+					width: 34rpx;
+					height: 34rpx;
+				}
+			}
+
+			.buttons {
+				display: flex;
+				align-items: stretch;
+				background-color: #f2f8f1;
+				border-radius: 50rem !important;
+				padding: 6rpx;
+				border: 1rpx solid #e0ecdf;
+				margin-left: auto;
+				flex-shrink: 0;
+				transform: translateX(6rpx);
+
+				.button {
+					height: 56rpx;
+					min-width: 120rpx;
+					padding: 0 20rpx;
+					border-radius: 50rem !important;
+					border: 0 !important;
+					font-size: 24rpx !important;
+					line-height: 56rpx !important;
+					white-space: nowrap;
+					color: #7c8f80 !important;
+					background: transparent;
+
+					&.active {
+						background: linear-gradient(135deg, #7ead83 0%, #94bf97 100%);
+						color: #ffffff !important;
+						transition: all 0.3s;
+					}
+				}
+			}
+		}
+
+		.location {
+			font-size: 24rpx;
+			color: #7b9180;
+			padding: 0 28rpx 24rpx;
+			margin-top: -2rpx;
+		}
+	}
+
+	.notices {
+		height: 60rpx;
+		display: flex;
+		align-items: stretch;
+		padding: 18rpx 40rpx 0;
+		font-size: $font-size-sm;
+		color: #7b9180;
+		
+		.swiper {
+			height: 100%;
+			flex: 1;
+			background: #ffffff;
+			border-radius: 999rpx;
+			padding-left: 20rpx;
+			border: 1rpx solid #e8f1e7;
+			box-shadow: 0 10rpx 24rpx rgba(128, 164, 132, 0.08);
+
+			.swiper-item {
+				width: 100%;
+				height: 100%;
+				display: flex;
+				overflow: hidden;
+				align-items: center;
+
+				.image {
+					width: 30rpx;
+					height: 30rpx;
+					flex-shrink: 0;
+					margin-right: 10rpx;
+				}
+
+				.content {
+					flex: 1;
+					overflow: hidden;
+					text-overflow: ellipsis;
+					white-space: nowrap;
+				}
+			}
+		}
+	}
+}
+
+.main {
+	flex: 1;
+	display: flex;
+	overflow: hidden;
+}
+
+.menu-bar {
+	width: 170rpx;
+	background-color: #f3f8f2;
+	
+	.wrapper {
+		height: auto;
+	
+		.menu-item {
+			padding: 30rpx 20rpx;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			font-size: $font-size-base;
+			color: #7c8f80;
+			overflow: hidden;
+			
+			&:nth-last-child(1) {
+				margin-bottom: 100rpx;
+			}
+			
+			.image {
+				width: 50rpx;
+				height: 50rpx;
+			}
+
+			.title {
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+
+			&.active {
+				background-color: #ffffff;
+				color: #264436;
+				font-weight: 500 !important;
+				border-left: 7rpx solid #8bb58f;
+			}
+		}
+	}
+}
+
+.product-section {
+	flex: 1;
+	background: #ffffff;
+	border-radius: 32rpx 0 0 0;
+	
+	.wrapper {
+		padding: 0 20rpx;
+		padding-bottom: 130rpx;
+	}
+
+	.ads1 {
+		height: 300rpx;
+		overflow: hidden;
+		border-radius: 26rpx;
+	}
+
+	.ads1 {
+		margin: 20rpx 0 10rpx;
+	}
+	
+	.products-list {
+		.category-name {
+			padding: 30rpx 0 24rpx;
+			font-size: 24rpx;
+			color: #7b9180;
+		}
+		
+		.products {
+			display: flex;
+			flex-direction: column;
+			margin-bottom: $spacing-row-base;
+		}
+		
+		.product {
+			display: flex;
+			align-items: center;
+			margin-bottom: 28rpx;
+			padding: 22rpx 20rpx;
+			background: linear-gradient(180deg, #ffffff 0%, #fbfdfb 100%);
+			border-radius: 24rpx;
+			border: 1rpx solid #edf5ec;
+			box-shadow: 0 10rpx 24rpx rgba(128, 164, 132, 0.08);
+			
+			.image {
+				width: 180rpx;
+				height: 135rpx;
+				flex-shrink: 0;
+				border-radius: 18rpx;
+			}
+			
+			.content {
+				flex: 1;
+				display: flex;
+				flex-direction: column;
+				overflow: hidden;
+				padding-left: 18rpx;
+				
+				.name {
+					font-size: $font-size-medium;
+					color: #264436;
+					overflow: hidden;
+					text-overflow: ellipsis;
+					white-space: nowrap;
+					margin-bottom: 8rpx;
+				}
+				
+				.labels {
+					display: flex;
+					font-size: 20rpx;
+					margin-bottom: 8rpx;
+					overflow: hidden;
+					flex-wrap: wrap;
+					.label {
+						max-width: 40%;
+						padding: 6rpx 10rpx;
+						margin-right: 10rpx;
+						overflow: hidden;
+						text-overflow: ellipsis;
+						white-space: nowrap;
+					}
+				}
+				
+				.description {
+					margin-bottom: 18rpx;
+					display: -webkit-box;
+					-webkit-box-orient: vertical;
+					-webkit-line-clamp: 2;
+					overflow: hidden;
+					color: #7b9180;
+					font-size: $font-size-sm;
+				}
+				
+				.price {
+					font-size: $font-size-extra-lg;
+					color: #264436;
+					font-weight: 700;
+					display: flex;
+					align-items: center;
+					justify-content: space-between;
+				}
+			}
+		}
+	}
+}
+
+.cart-actions {
+	display: flex;
+	align-items: center;
+
+	.add-btn,
+	.minus-btn {
+		width: 50rpx;
+		height: 50rpx;
+	}
+
+	.number {
+		width: 50rpx;
+		height: 50rpx;
+		margin: 0 20rpx;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		font-size: $font-size-extra-lg;
+	}
+}

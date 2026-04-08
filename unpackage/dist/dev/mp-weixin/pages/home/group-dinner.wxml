@@ -1,0 +1,1 @@
+<view class="container"><image src="{{a}}" class="w-100" mode="widthFix"></image></view>
