@@ -2,10 +2,11 @@
 	<view class="container">
 		<view class="summary-card member-card">
 			<view class="member-copy">
-				<view class="member-label">当前成员</view>
-				<view class="member-name">{{ currentMember ? currentMember.name : '未选择' }}</view>
+				<view class="member-label">今日用餐成员</view>
+				<view class="member-name">{{ diningCountText }}</view>
+				<view class="member-summary">{{ diningNamesText }}</view>
 			</view>
-			<button type="primary" plain class="switch-btn" @tap="chooseMember">切换</button>
+			<button type="primary" plain class="switch-btn" @tap="chooseDiningMembers">调整</button>
 		</view>
 		<view class="summary-card mb-20">
 			<view class="section-title">用餐方式</view>
@@ -38,8 +39,8 @@
 			</view>
 		</view>
 		<view class="summary-card reminder-card">
-			<view>备注提醒</view>
-			<view class="text-color-assist">{{ currentMember ? currentMember.preferences : '未设置' }}</view>
+			<view>口味偏好</view>
+			<view class="text-color-assist reminder-text">{{ preferencesText }}</view>
 		</view>
 		<view class="footer">
 			<view class="mr-30">
@@ -67,6 +68,9 @@ export default {
 		currentMember() {
 			return this.appStore.currentMember
 		},
+		selectedDiningMembers() {
+			return this.appStore.familyMembers.filter(member => this.appStore.selectedDiningMemberIds.includes(member.id))
+		},
 		orderType() {
 			return this.appStore.orderType
 		},
@@ -81,6 +85,19 @@ export default {
 		},
 		modeText() {
 			return this.orderType === 'takeout' ? '打包带走，适合晚点吃或顺手带走。' : '在家吃，默认按家庭用餐节奏准备。'
+		},
+		diningCountText() {
+			return `${this.selectedDiningMembers.length || 1}人用餐`
+		},
+		diningNamesText() {
+			if (!this.selectedDiningMembers.length) {
+				return this.currentMember ? this.currentMember.name : '微信用户'
+			}
+			return this.selectedDiningMembers.map(member => member.name).join('、')
+		},
+		preferencesText() {
+			const preferences = this.selectedDiningMembers.map(member => member.preferences).filter(Boolean)
+			return preferences.length ? preferences.join('；') : '暂未设置'
 		}
 	},
 	onShow() {
@@ -91,9 +108,9 @@ export default {
 		materialsText(item) {
 			return item.materials_text || ''
 		},
-		chooseMember() {
+		chooseDiningMembers() {
 			uni.navigateTo({
-				url: '/pages/addresses/addresses'
+				url: '/pages/addresses/addresses?mode=select-dining'
 			})
 		},
 		goRemark() {
@@ -110,9 +127,18 @@ export default {
 				return
 			}
 
+			if (!this.selectedDiningMembers.length) {
+				uni.showToast({
+					title: '先选择用餐成员',
+					icon: 'none'
+				})
+				return
+			}
+
 			const order = family.createOrder({
 				cart: this.cart,
 				member: this.currentMember,
+				diningMembers: this.selectedDiningMembers,
 				remark: this.remark,
 				diningMode: this.orderType
 			})
@@ -158,6 +184,8 @@ export default {
 .member-copy {
 	display: flex;
 	flex-direction: column;
+	flex: 1;
+	padding-right: 20rpx;
 }
 
 .member-label {
@@ -170,14 +198,23 @@ export default {
 	font-size: 34rpx;
 	font-weight: 700;
 	color: $text-color-base;
+	line-height: 1.4;
+}
+
+.member-summary {
+	margin-top: 10rpx;
+	font-size: 24rpx;
+	line-height: 1.6;
+	color: #6f8b72;
 }
 
 .switch-btn {
-	height: 64rpx;
+	height: 72rpx;
+	min-width: 148rpx;
 	padding: 0 28rpx;
-	border-radius: 999rpx !important;
+	border-radius: 24rpx !important;
 	font-size: 24rpx !important;
-	line-height: 64rpx !important;
+	line-height: 72rpx !important;
 	background: #ffffff !important;
 	border: 1rpx solid $border-color !important;
 	color: #7ead83 !important;
@@ -296,6 +333,13 @@ export default {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
+}
+
+.reminder-text {
+	flex: 1;
+	margin-left: 24rpx;
+	text-align: right;
+	line-height: 1.6;
 }
 
 .footer {

@@ -53,7 +53,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     e: common_vendor.o(($event) => $options.handleSwitchMemberType(1), "3a"),
     f: $data.memberType
   }, $data.memberType ? {
-    g: common_assets._imports_0$2,
+    g: common_assets._imports_0$1,
     h: common_assets._imports_1$2
   } : {}, {
     i: $data.productList.length

@@ -1,24 +1,31 @@
 <template>
 	<view class="container">
 		<view class="content">
-			<list-cell v-for="(member, index) in familyMembers" :key="index" :line-left="false" @tap="choose(member)">
+			<view class="page-intro" v-if="isSelectMode">
+				<view class="intro-title">今日用餐成员</view>
+				<view class="intro-text">{{ selectedSummary }}</view>
+			</view>
+			<list-cell v-for="(member, index) in familyMembers" :key="index" :line-left="false" @tap="handleMemberTap(member)">
 				<view class="address">
+					<image :src="member.avatar || '/static/images/tabbar/my.png'" class="member-avatar"></image>
 					<view class="info">
 						<view class="user-row">
 							{{ member.name }}
-							<text class="tag" v-if="currentMember && currentMember.id === member.id">当前</text>
+							<text class="tag self" v-if="currentMember && currentMember.id === member.id">我</text>
+							<text class="tag active" v-if="isSelectMode && isSelected(member.id)">已选</text>
 						</view>
 						<view class="address-row">
-							<view class="is-default">{{ member.role }}</view>
-							<view class="address">{{ member.preferences }}</view>
+							<view class="is-default">{{ member.role || '家庭成员' }}</view>
+							<view class="address">{{ member.preferences || '暂未设置口味偏好' }}</view>
 						</view>
 					</view>
-					<image src="/static/images/common/edit.png" @tap.stop="edit(member)" class="edit-btn"></image>
+					<view class="select-indicator" v-if="isSelectMode" :class="{ active: isSelected(member.id) }"></view>
 				</view>
 			</list-cell>
 		</view>
-		<view class="footer">
-			<button type="info" @tap="editCurrent">编辑当前成员偏好</button>
+		<view class="footer" v-if="isSelectMode">
+			<button type="default" class="footer-btn secondary" @tap="selectAll">全选</button>
+			<button type="primary" class="footer-btn primary" @tap="finishSelection">完成</button>
 		</view>
 	</view>
 </template>
@@ -27,6 +34,11 @@
 import { useAppStore } from '@/store'
 
 export default {
+	data() {
+		return {
+			mode: 'view'
+		}
+	},
 	computed: {
 		appStore() {
 			return useAppStore()
@@ -36,95 +48,168 @@ export default {
 		},
 		currentMember() {
 			return this.appStore.currentMember
+		},
+		selectedDiningMemberIds() {
+			return this.appStore.selectedDiningMemberIds
+		},
+		selectedDiningMembers() {
+			return this.familyMembers.filter(member => this.selectedDiningMemberIds.includes(member.id))
+		},
+		isSelectMode() {
+			return this.mode === 'select-dining'
+		},
+		selectedSummary() {
+			if (!this.selectedDiningMembers.length) {
+				return '请选择今天要一起吃饭的成员'
+			}
+
+			const names = this.selectedDiningMembers.map(member => member.name).join('、')
+			return `${this.selectedDiningMembers.length}人用餐：${names}`
 		}
 	},
+	onLoad(options) {
+		this.mode = options.mode === 'select-dining' ? 'select-dining' : 'view'
+	},
 	methods: {
-		edit(member) {
-			this.appStore.SET_CURRENT_MEMBER(member)
-			uni.navigateTo({
-				url: '/pages/my/info'
-			})
+		isSelected(memberId) {
+			return this.selectedDiningMemberIds.includes(memberId)
 		},
-		editCurrent() {
-			uni.navigateTo({
-				url: '/pages/my/info'
-			})
-		},
-		choose(member) {
-			this.appStore.SET_CURRENT_MEMBER(member)
-			const pages = getCurrentPages()
-			if (pages.length > 1) {
-				uni.navigateBack()
+		handleMemberTap(member) {
+			if (!this.isSelectMode) {
 				return
 			}
-			uni.switchTab({
-				url: '/pages/index/index'
-			})
+
+			this.appStore.TOGGLE_DINING_MEMBER(member.id)
+		},
+		selectAll() {
+			this.appStore.SELECT_ALL_DINING_MEMBERS()
+		},
+		finishSelection() {
+			uni.navigateBack()
 		}
 	}
 }
 </script>
 
 <style lang="scss" scoped>
+.container {
+	min-height: 100vh;
+	background: #f8fcf7;
+}
+
 .content {
 	height: auto;
 	margin-top: 20rpx;
 	padding-bottom: 170rpx;
 }
 
+.page-intro {
+	margin: 0 24rpx 20rpx;
+	padding: 26rpx 28rpx;
+	border-radius: 24rpx;
+	background: linear-gradient(180deg, #ffffff 0%, #f7fbf6 100%);
+	border: 1rpx solid #e8f1e7;
+	box-shadow: 0 12rpx 28rpx rgba(128, 164, 132, 0.08);
+}
+
+.intro-title {
+	font-size: 28rpx;
+	font-weight: 600;
+	color: #264436;
+	margin-bottom: 10rpx;
+}
+
+.intro-text {
+	font-size: 24rpx;
+	line-height: 1.6;
+	color: #6f8b72;
+}
+
 .address {
 	width: 100%;
 	display: flex;
 	align-items: center;
+}
 
-	.info {
-		flex: 1;
+.member-avatar {
+	width: 88rpx;
+	height: 88rpx;
+	border-radius: 50%;
+	margin-right: 20rpx;
+	flex-shrink: 0;
+	background: #eef4ee;
+}
+
+.info {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	margin-right: 20rpx;
+	overflow: hidden;
+
+	.user-row {
+		font-size: $font-size-lg;
+		font-weight: 500;
+		margin-bottom: 10rpx;
 		display: flex;
-		flex-direction: column;
-		margin-right: 20rpx;
-		overflow: hidden;
-
-		.user-row {
-			font-size: $font-size-lg;
-			font-weight: 500;
-			margin-bottom: 10rpx;
-
-			.tag {
-				font-size: $font-size-sm;
-				color: #ffffff;
-				background: $color-primary;
-				padding: 4rpx 12rpx;
-				margin-left: 14rpx;
-				border-radius: 20rpx;
-			}
-		}
-
-		.address-row {
-			display: flex;
-			align-items: center;
-
-			.is-default {
-				background-color: #faf5ef;
-				font-size: 16rpx;
-				color: $color-primary;
-				padding: 4rpx;
-				flex-shrink: 0;
-				margin-right: 6rpx;
-			}
-
-			.address {
-				font-size: $font-size-base;
-				overflow: hidden;
-				white-space: nowrap;
-				text-overflow: ellipsis;
-			}
-		}
+		align-items: center;
+		flex-wrap: wrap;
 	}
 
-	.edit-btn {
-		width: 45rpx;
-		height: 45rpx;
-		margin-right: 20rpx;
+	.address-row {
+		display: flex;
+		align-items: center;
+	}
+
+	.is-default {
+		background-color: #faf5ef;
+		font-size: 16rpx;
+		color: $color-primary;
+		padding: 4rpx 10rpx;
+		flex-shrink: 0;
+		margin-right: 10rpx;
+		border-radius: 8rpx;
+	}
+
+	.address {
+		font-size: $font-size-base;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		color: $text-color-grey;
+	}
+}
+
+.tag {
+	font-size: 20rpx;
+	padding: 4rpx 12rpx;
+	margin-left: 14rpx;
+	border-radius: 20rpx;
+
+	&.self {
+		color: #355e42;
+		background: #edf6ed;
+	}
+
+	&.active {
+		color: #ffffff;
+		background: #7ead83;
+	}
+}
+
+.select-indicator {
+	width: 36rpx;
+	height: 36rpx;
+	border-radius: 50%;
+	border: 2rpx solid #c5d8c8;
+	background: #ffffff;
+	flex-shrink: 0;
+	transition: all 0.2s ease;
+
+	&.active {
+		border-color: #7ead83;
+		background: linear-gradient(135deg, #7ead83 0%, #94bf97 100%);
+		box-shadow: inset 0 0 0 8rpx #ffffff;
 	}
 }
 
@@ -133,16 +218,36 @@ export default {
 	bottom: 0;
 	width: 100%;
 	z-index: 10;
-	background-color: $bg-color;
+	background-color: rgba(248, 252, 247, 0.98);
 	display: flex;
 	align-items: center;
 	justify-content: center;
+	gap: 20rpx;
 	height: 150rpx;
 	padding: 0 30rpx;
+}
 
-	button {
-		width: 100%;
-		font-size: $font-size-extra-lg;
+.footer-btn {
+	flex: 1;
+	height: 84rpx;
+	line-height: 84rpx;
+	border-radius: 24rpx !important;
+	font-size: 28rpx !important;
+
+	&::after {
+		border: 0 !important;
+	}
+
+	&.secondary {
+		background: #ffffff !important;
+		color: #5f8166 !important;
+		border: 1rpx solid #d9e6d8 !important;
+	}
+
+	&.primary {
+		background: linear-gradient(135deg, #7ead83 0%, #94bf97 100%) !important;
+		color: #ffffff !important;
+		border: 0 !important;
 	}
 }
 </style>

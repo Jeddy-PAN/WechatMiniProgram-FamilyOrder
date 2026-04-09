@@ -45,7 +45,6 @@
 .member-focus-card .member-card-head.data-v-2f1ef635 {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   margin-bottom: 24rpx;
 }
 .member-focus-card .member-label.data-v-2f1ef635 {
@@ -54,10 +53,6 @@
   background-color: #edf6ed;
   padding: 10rpx 18rpx;
   border-radius: 999rpx;
-}
-.member-focus-card .member-link.data-v-2f1ef635 {
-  font-size: 24rpx;
-  color: #79a07d;
 }
 .member-focus-card .member-main.data-v-2f1ef635 {
   display: flex;
@@ -77,6 +72,12 @@
   font-weight: 700;
   margin-right: 24rpx;
   flex-shrink: 0;
+  overflow: hidden;
+}
+.member-focus-card .member-avatar-image.data-v-2f1ef635 {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
 }
 .member-focus-card .member-copy.data-v-2f1ef635 {
   flex: 1;

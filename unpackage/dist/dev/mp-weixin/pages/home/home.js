@@ -37,16 +37,13 @@ const _sfc_main = {
     appStore() {
       return store_index.useAppStore();
     },
-    familyName() {
-      return this.appStore.familyName;
-    },
-    currentMember() {
-      return this.appStore.currentMember;
+    selectedDiningMembers() {
+      return this.appStore.familyMembers.filter((member) => this.appStore.selectedDiningMemberIds.includes(member.id));
     }
   }
 };
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
-  return {
+  return common_vendor.e({
     a: common_vendor.f($data.banners, (item, index, i0) => {
       return common_vendor.e({
         a: item.image,
@@ -63,11 +60,16 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     c: common_assets._imports_1,
     d: common_assets._imports_2,
     e: common_assets._imports_3,
-    f: common_vendor.t($options.currentMember ? $options.currentMember.name.slice(0, 1) : "家"),
-    g: common_vendor.t($options.currentMember ? $options.currentMember.name : "未选择成员"),
-    h: common_vendor.t($options.familyName || "Jeddy 的家庭餐桌"),
-    i: common_vendor.t($options.currentMember && $options.currentMember.preferences ? $options.currentMember.preferences : "今天的家庭菜单由你来决定")
-  };
+    f: $options.selectedDiningMembers.length
+  }, $options.selectedDiningMembers.length ? {
+    g: common_vendor.f($options.selectedDiningMembers, (member, k0, i0) => {
+      return {
+        a: member.avatar || "/static/images/tabbar/my.png",
+        b: common_vendor.t(member.name),
+        c: member.id
+      };
+    })
+  } : {});
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-07e72d3c"]]);
 wx.createPage(MiniProgramPage);

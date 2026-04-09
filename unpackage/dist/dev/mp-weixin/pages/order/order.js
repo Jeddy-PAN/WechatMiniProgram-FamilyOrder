@@ -24,6 +24,12 @@ const _sfc_main = {
     this.orders = common_family.family.getOrders();
   },
   methods: {
+    diningSummary(order) {
+      if (order.dining_summary) {
+        return `${order.dining_count || 1}人用餐：${order.dining_summary}`;
+      }
+      return order.member ? order.member.name : "家庭订单";
+    },
     switchTab(index) {
       this.tabIndex = index;
     },
@@ -65,7 +71,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   }, $options.currentList.length ? {
     f: common_vendor.f($options.currentList, (order, k0, i0) => {
       return {
-        a: common_vendor.t(order.member ? order.member.name : "家庭订单"),
+        a: common_vendor.t($options.diningSummary(order)),
         b: common_vendor.t(order.statusText),
         c: common_vendor.o(($event) => $options.toDetail(order), order.id),
         d: common_vendor.f(order.items, (item, index, i1) => {
@@ -88,7 +94,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   } : {
     h: common_assets._imports_5,
     i: common_vendor.t($data.tabIndex ? "还没有完成过的订单" : "还没有待处理订单"),
-    j: common_vendor.o((...args) => $options.goToOrder && $options.goToOrder(...args), "9f")
+    j: common_vendor.o((...args) => $options.goToOrder && $options.goToOrder(...args), "4e")
   });
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-93207a4f"]]);

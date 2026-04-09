@@ -1,26 +1,26 @@
 <template>
 	<view class="container">
 		<view class="content">
-			<navigator class="member-focus-card" open-type="navigate" url="/pages/addresses/addresses" hover-class="none">
+			<navigator class="member-focus-card" open-type="navigate" url="/pages/my/info" hover-class="none">
 				<view class="member-card-head">
 					<view class="member-label">家庭成员卡</view>
-					<view class="member-link">点击切换</view>
 				</view>
 				<view class="member-main">
 					<view class="member-avatar">
-						{{ currentMember ? currentMember.name.slice(0, 1) : '家' }}
+						<image v-if="currentMember && currentMember.avatar" :src="currentMember.avatar" class="member-avatar-image"></image>
+						<view v-else>{{ currentMember ? currentMember.name.slice(0, 1) : '家' }}</view>
 					</view>
 					<view class="member-copy">
 						<view class="member-name-row">
-							<view class="member-name">{{ currentMember ? currentMember.name : '未选择成员' }}</view>
+							<view class="member-name">{{ currentMember ? currentMember.name : '未设置成员' }}</view>
 							<view class="member-role" v-if="currentMember">{{ currentMember.role }}</view>
 						</view>
-						<view class="member-family">{{ familyName || 'Jeddy 的家庭餐桌' }}</view>
+						<view class="member-family">{{ familyName || '我们家' }}</view>
 					</view>
 				</view>
 				<view class="member-tags">
 					<view class="tag" v-if="currentMember && currentMember.preferences">{{ currentMember.preferences }}</view>
-					<view class="tag soft">{{ currentMember ? '当前点餐成员' : '去选择成员' }}</view>
+					<view class="tag soft">点击查看和修改我的资料</view>
 				</view>
 			</navigator>
 			<view class="member-card">
@@ -28,11 +28,11 @@
 					<view class="title">
 						<view class="wenyue-font">家庭概览</view>
 					</view>
-					<image src="/static/images/logo.png" class="avatar"></image>
+					<image :src="currentMember && currentMember.avatar ? currentMember.avatar : '/static/images/tabbar/my.png'" class="avatar"></image>
 					<view class="badage">{{ activeOrders }}</view>
 				</view>
 				<view class="row">
-					<view class="grid">
+					<view class="grid" @tap="openFamilyMembers">
 						<image src="/static/images/my/me_icon_points.png"></image>
 						<view class="value">{{ familyMembers.length }}</view>
 						<view class="title">家庭成员</view>
@@ -87,9 +87,9 @@
 					<image src="/static/images/my/member_benefits/me_rights_icon_qingshi.png"></image>
 					<view class="title">饮品甜口</view>
 				</view>
-				<view class="grid" @tap="chooseMember">
+				<view class="grid" @tap="openFamilyMembers">
 					<image src="/static/images/my/member_benefits/me_rights_icon_youxian_new.png"></image>
-					<view class="title">切换成员</view>
+					<view class="title">家庭成员</view>
 				</view>
 				<view class="grid" @tap="openOrders">
 					<image src="/static/images/my/member_benefits/me_rights_icon_waimai_new.png"></image>
@@ -101,13 +101,13 @@
 		<list-cell hover arrow @click="openInfo">
 			<view class="list-cell-wrapper">
 				<view class="title">当前成员设置</view>
-				<view class="subtitle">{{ currentMember ? currentMember.name : '未选择' }}</view>
+				<view class="subtitle">{{ currentMember ? currentMember.name : '未设置' }}</view>
 			</view>
 		</list-cell>
-		<list-cell hover arrow @click="chooseMember">
+		<list-cell hover arrow @click="openFamilyMembers">
 			<view class="list-cell-wrapper">
-				<view class="title">选择点餐人</view>
-				<view class="subtitle">谁想吃、谁在家、谁来下单</view>
+				<view class="title">家庭成员</view>
+				<view class="subtitle">查看已注册的家庭成员</view>
 			</view>
 		</list-cell>
 		<list-cell hover arrow @click="openOrders">
@@ -151,9 +151,6 @@ export default {
 		orderType() {
 			return this.appStore.orderType
 		},
-		remark() {
-			return this.appStore.remark
-		},
 		activeOrders() {
 			return this.orders.filter(item => item.status !== 'done').length
 		},
@@ -170,7 +167,7 @@ export default {
 				url: '/pages/index/index'
 			})
 		},
-		chooseMember() {
+		openFamilyMembers() {
 			uni.navigateTo({
 				url: '/pages/addresses/addresses'
 			})
@@ -218,7 +215,6 @@ export default {
 	.member-card-head {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
 		margin-bottom: 24rpx;
 	}
 
@@ -228,11 +224,6 @@ export default {
 		background-color: #edf6ed;
 		padding: 10rpx 18rpx;
 		border-radius: 999rpx;
-	}
-
-	.member-link {
-		font-size: 24rpx;
-		color: #79a07d;
 	}
 
 	.member-main {
@@ -254,6 +245,13 @@ export default {
 		font-weight: 700;
 		margin-right: 24rpx;
 		flex-shrink: 0;
+		overflow: hidden;
+	}
+
+	.member-avatar-image {
+		width: 100%;
+		height: 100%;
+		border-radius: 50%;
 	}
 
 	.member-copy {

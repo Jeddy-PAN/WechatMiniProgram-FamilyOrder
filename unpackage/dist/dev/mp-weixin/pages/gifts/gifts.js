@@ -53,7 +53,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         d: common_vendor.o(($event) => $options.handleTabChange(index), index)
       };
     }),
-    b: common_assets._imports_0$3,
+    b: common_assets._imports_0$2,
     c: common_vendor.f($data.giftCards, (category, index, i0) => {
       return {
         a: common_vendor.t(category.name),
@@ -67,7 +67,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         c: index
       };
     }),
-    d: common_assets._imports_0$8,
+    d: common_assets._imports_0$7,
     e: common_vendor.o((...args) => $options.handleSwiperItemChange && $options.handleSwiperItemChange(...args), "26"),
     f: $data.currentTab2Index == 0 ? 1 : "",
     g: common_vendor.o(($event) => $options.handleTab2Change(0), "72"),
@@ -76,12 +76,12 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     j: common_assets._imports_2$5,
     k: !$options.MyCanUseGiftCards.length
   }, !$options.MyCanUseGiftCards.length ? {
-    l: common_assets._imports_3$4,
+    l: common_assets._imports_3$5,
     m: common_vendor.o(($event) => $options.handleTabChange(0), "79")
   } : {}, {
     n: !$options.MyCanUseGiftCards.length
   }, !$options.MyCanUseGiftCards.length ? {
-    o: common_assets._imports_3$4,
+    o: common_assets._imports_3$5,
     p: common_vendor.o(($event) => $options.handleTabChange(0), "de")
   } : {}, {
     q: $data.currentTab2Index,

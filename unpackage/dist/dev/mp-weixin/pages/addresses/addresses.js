@@ -1,8 +1,12 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
 const store_index = require("../../store/index.js");
-const common_assets = require("../../common/assets.js");
 const _sfc_main = {
+  data() {
+    return {
+      mode: "view"
+    };
+  },
   computed: {
     appStore() {
       return store_index.useAppStore();
@@ -12,30 +16,42 @@ const _sfc_main = {
     },
     currentMember() {
       return this.appStore.currentMember;
+    },
+    selectedDiningMemberIds() {
+      return this.appStore.selectedDiningMemberIds;
+    },
+    selectedDiningMembers() {
+      return this.familyMembers.filter((member) => this.selectedDiningMemberIds.includes(member.id));
+    },
+    isSelectMode() {
+      return this.mode === "select-dining";
+    },
+    selectedSummary() {
+      if (!this.selectedDiningMembers.length) {
+        return "请选择今天要一起吃饭的成员";
+      }
+      const names = this.selectedDiningMembers.map((member) => member.name).join("、");
+      return `${this.selectedDiningMembers.length}人用餐：${names}`;
     }
   },
+  onLoad(options) {
+    this.mode = options.mode === "select-dining" ? "select-dining" : "view";
+  },
   methods: {
-    edit(member) {
-      this.appStore.SET_CURRENT_MEMBER(member);
-      common_vendor.index.navigateTo({
-        url: "/pages/my/info"
-      });
+    isSelected(memberId) {
+      return this.selectedDiningMemberIds.includes(memberId);
     },
-    editCurrent() {
-      common_vendor.index.navigateTo({
-        url: "/pages/my/info"
-      });
-    },
-    choose(member) {
-      this.appStore.SET_CURRENT_MEMBER(member);
-      const pages = getCurrentPages();
-      if (pages.length > 1) {
-        common_vendor.index.navigateBack();
+    handleMemberTap(member) {
+      if (!this.isSelectMode) {
         return;
       }
-      common_vendor.index.switchTab({
-        url: "/pages/index/index"
-      });
+      this.appStore.TOGGLE_DINING_MEMBER(member.id);
+    },
+    selectAll() {
+      this.appStore.SELECT_ALL_DINING_MEMBERS();
+    },
+    finishSelection() {
+      common_vendor.index.navigateBack();
     }
   }
 };
@@ -48,26 +64,38 @@ if (!Math) {
   _easycom_list_cell();
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
-  return {
-    a: common_vendor.f($options.familyMembers, (member, index, i0) => {
+  return common_vendor.e({
+    a: $options.isSelectMode
+  }, $options.isSelectMode ? {
+    b: common_vendor.t($options.selectedSummary)
+  } : {}, {
+    c: common_vendor.f($options.familyMembers, (member, index, i0) => {
       return common_vendor.e({
-        a: common_vendor.t(member.name),
-        b: $options.currentMember && $options.currentMember.id === member.id
+        a: member.avatar || "/static/images/tabbar/my.png",
+        b: common_vendor.t(member.name),
+        c: $options.currentMember && $options.currentMember.id === member.id
       }, $options.currentMember && $options.currentMember.id === member.id ? {} : {}, {
-        c: common_vendor.t(member.role),
-        d: common_vendor.t(member.preferences),
-        e: common_vendor.o(($event) => $options.edit(member), index),
-        f: index,
-        g: common_vendor.o(($event) => $options.choose(member), index),
-        h: "3b8a8cc4-0-" + i0
+        d: $options.isSelectMode && $options.isSelected(member.id)
+      }, $options.isSelectMode && $options.isSelected(member.id) ? {} : {}, {
+        e: common_vendor.t(member.role || "家庭成员"),
+        f: common_vendor.t(member.preferences || "暂未设置口味偏好")
+      }, $options.isSelectMode ? {
+        g: $options.isSelected(member.id) ? 1 : ""
+      } : {}, {
+        h: index,
+        i: common_vendor.o(($event) => $options.handleMemberTap(member), index),
+        j: "3b8a8cc4-0-" + i0
       });
     }),
-    b: common_assets._imports_0$7,
-    c: common_vendor.p({
+    d: $options.isSelectMode,
+    e: common_vendor.p({
       ["line-left"]: false
     }),
-    d: common_vendor.o((...args) => $options.editCurrent && $options.editCurrent(...args), "95")
-  };
+    f: $options.isSelectMode
+  }, $options.isSelectMode ? {
+    g: common_vendor.o((...args) => $options.selectAll && $options.selectAll(...args), "aa"),
+    h: common_vendor.o((...args) => $options.finishSelection && $options.finishSelection(...args), "ee")
+  } : {});
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-3b8a8cc4"]]);
 wx.createPage(MiniProgramPage);

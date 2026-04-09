@@ -17,11 +17,11 @@
 			<view class="flex-fill overflow-auto">
 				<view class="order-info">
 					<list-cell padding="50rpx 40rpx" line-right bgcolor="#f6f6f6">
-						<view class="w-100 d-flex align-items-center">
-							<view class="flex-fill d-flex flex-column overflow-hidden">
-								<view class="font-size-lg mb-10">{{ order.member ? order.member.name : '家庭订单' }}</view>
-								<view class="font-size-extra-sm text-color-assist text-truncate">{{ order.member ? order.member.preferences : order.shop.address }}</view>
-							</view>
+							<view class="w-100 d-flex align-items-center">
+								<view class="flex-fill d-flex flex-column overflow-hidden">
+									<view class="font-size-lg mb-10">{{ diningSummary }}</view>
+									<view class="font-size-extra-sm text-color-assist text-truncate">{{ diningPreferences }}</view>
+								</view>
 							<view class="d-flex align-items-center ml-20">
 								<image src="/static/images/order/icon_phone.png" class="phone-icon"></image>
 								<image src="/static/images/order/icon_map.png" class="map-icon"></image>
@@ -85,6 +85,21 @@ export default {
 		}
 	},
 	computed: {
+		diningSummary() {
+			if (this.order.dining_summary) {
+				return `${this.order.dining_count || 1}人用餐：${this.order.dining_summary}`
+			}
+			return this.order.member ? this.order.member.name : '家庭订单'
+		},
+		diningPreferences() {
+			if (Array.isArray(this.order.dining_members) && this.order.dining_members.length) {
+				const preferences = this.order.dining_members.map(item => item.preferences).filter(Boolean)
+				if (preferences.length) {
+					return preferences.join('；')
+				}
+			}
+			return this.order.member ? this.order.member.preferences : this.order.shop ? this.order.shop.address : ''
+		},
 		materialsText() {
 			return materials => {
 				if (!materials || !materials.length) {

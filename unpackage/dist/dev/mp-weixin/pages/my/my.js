@@ -25,9 +25,6 @@ const _sfc_main = {
     orderType() {
       return this.appStore.orderType;
     },
-    remark() {
-      return this.appStore.remark;
-    },
     activeOrders() {
       return this.orders.filter((item) => item.status !== "done").length;
     },
@@ -44,7 +41,7 @@ const _sfc_main = {
         url: "/pages/index/index"
       });
     },
-    chooseMember() {
+    openFamilyMembers() {
       common_vendor.index.navigateTo({
         url: "/pages/addresses/addresses"
       });
@@ -76,62 +73,67 @@ if (!Math) {
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
-    a: common_vendor.t($options.currentMember ? $options.currentMember.name.slice(0, 1) : "家"),
-    b: common_vendor.t($options.currentMember ? $options.currentMember.name : "未选择成员"),
-    c: $options.currentMember
+    a: $options.currentMember && $options.currentMember.avatar
+  }, $options.currentMember && $options.currentMember.avatar ? {
+    b: $options.currentMember.avatar
+  } : {
+    c: common_vendor.t($options.currentMember ? $options.currentMember.name.slice(0, 1) : "家")
+  }, {
+    d: common_vendor.t($options.currentMember ? $options.currentMember.name : "未设置成员"),
+    e: $options.currentMember
   }, $options.currentMember ? {
-    d: common_vendor.t($options.currentMember.role)
+    f: common_vendor.t($options.currentMember.role)
   } : {}, {
-    e: common_vendor.t($options.familyName || "Jeddy 的家庭餐桌"),
-    f: $options.currentMember && $options.currentMember.preferences
+    g: common_vendor.t($options.familyName || "我们家"),
+    h: $options.currentMember && $options.currentMember.preferences
   }, $options.currentMember && $options.currentMember.preferences ? {
-    g: common_vendor.t($options.currentMember.preferences)
+    i: common_vendor.t($options.currentMember.preferences)
   } : {}, {
-    h: common_vendor.t($options.currentMember ? "当前点餐成员" : "去选择成员"),
-    i: common_assets._imports_0$1,
-    j: common_vendor.t($options.activeOrders),
-    k: common_assets._imports_5$1,
-    l: common_vendor.t($options.familyMembers.length),
-    m: common_assets._imports_4$1,
-    n: common_vendor.t($options.orderType === "takeout" ? "带走" : "在家"),
-    o: common_assets._imports_3$1,
-    p: common_vendor.t($options.activeOrders),
-    q: common_assets._imports_4$2,
-    r: common_vendor.t($options.allOrders),
-    s: common_vendor.o((...args) => $options.openOrders && $options.openOrders(...args), "e9"),
-    t: common_assets._imports_5$2,
-    v: common_vendor.o((...args) => $options.goStart && $options.goStart(...args), "69"),
-    w: common_vendor.o((...args) => $options.openRecommend && $options.openRecommend(...args), "24"),
-    x: common_assets._imports_1$1,
-    y: common_vendor.o((...args) => $options.goStart && $options.goStart(...args), "12"),
-    z: common_assets._imports_2$1,
-    A: common_vendor.o((...args) => $options.goStart && $options.goStart(...args), "dd"),
-    B: common_assets._imports_3$2,
-    C: common_vendor.o((...args) => $options.goStart && $options.goStart(...args), "c1"),
-    D: common_assets._imports_4$3,
-    E: common_vendor.o((...args) => $options.goStart && $options.goStart(...args), "ed"),
-    F: common_assets._imports_5$3,
-    G: common_vendor.o((...args) => $options.chooseMember && $options.chooseMember(...args), "2c"),
-    H: common_assets._imports_6,
-    I: common_vendor.o((...args) => $options.openOrders && $options.openOrders(...args), "29"),
-    J: common_vendor.t($options.currentMember ? $options.currentMember.name : "未选择"),
-    K: common_vendor.o($options.openInfo, "db"),
-    L: common_vendor.p({
-      hover: true,
-      arrow: true
-    }),
-    M: common_vendor.o($options.chooseMember, "e8"),
+    j: $options.currentMember && $options.currentMember.avatar ? $options.currentMember.avatar : "/static/images/tabbar/my.png",
+    k: common_vendor.t($options.activeOrders),
+    l: common_assets._imports_5$1,
+    m: common_vendor.t($options.familyMembers.length),
+    n: common_vendor.o((...args) => $options.openFamilyMembers && $options.openFamilyMembers(...args), "fb"),
+    o: common_assets._imports_4$1,
+    p: common_vendor.t($options.orderType === "takeout" ? "带走" : "在家"),
+    q: common_assets._imports_3$1,
+    r: common_vendor.t($options.activeOrders),
+    s: common_assets._imports_3$2,
+    t: common_vendor.t($options.allOrders),
+    v: common_vendor.o((...args) => $options.openOrders && $options.openOrders(...args), "85"),
+    w: common_assets._imports_4$2,
+    x: common_vendor.o((...args) => $options.goStart && $options.goStart(...args), "1f"),
+    y: common_vendor.o((...args) => $options.openRecommend && $options.openRecommend(...args), "79"),
+    z: common_assets._imports_1$1,
+    A: common_vendor.o((...args) => $options.goStart && $options.goStart(...args), "70"),
+    B: common_assets._imports_2$1,
+    C: common_vendor.o((...args) => $options.goStart && $options.goStart(...args), "46"),
+    D: common_assets._imports_3$3,
+    E: common_vendor.o((...args) => $options.goStart && $options.goStart(...args), "cb"),
+    F: common_assets._imports_4$3,
+    G: common_vendor.o((...args) => $options.goStart && $options.goStart(...args), "40"),
+    H: common_assets._imports_5$2,
+    I: common_vendor.o((...args) => $options.openFamilyMembers && $options.openFamilyMembers(...args), "8a"),
+    J: common_assets._imports_6,
+    K: common_vendor.o((...args) => $options.openOrders && $options.openOrders(...args), "a2"),
+    L: common_vendor.t($options.currentMember ? $options.currentMember.name : "未设置"),
+    M: common_vendor.o($options.openInfo, "0d"),
     N: common_vendor.p({
       hover: true,
       arrow: true
     }),
-    O: common_vendor.o($options.openOrders, "42"),
+    O: common_vendor.o($options.openFamilyMembers, "33"),
     P: common_vendor.p({
       hover: true,
       arrow: true
     }),
-    Q: common_vendor.o($options.openRecommend, "18"),
+    Q: common_vendor.o($options.openOrders, "50"),
     R: common_vendor.p({
+      hover: true,
+      arrow: true
+    }),
+    S: common_vendor.o($options.openRecommend, "42"),
+    T: common_vendor.p({
       hover: true,
       arrow: true,
       last: true

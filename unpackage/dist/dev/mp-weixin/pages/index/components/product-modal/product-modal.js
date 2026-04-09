@@ -105,7 +105,7 @@ if (!Math) {
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return {
-    a: common_assets._imports_0$12,
+    a: common_assets._imports_0$11,
     b: common_assets._imports_1$6,
     c: common_vendor.o(($event) => _ctx.$emit("cancel"), "e1"),
     d: common_vendor.f($data.productData.images, (image, index, i0) => {

@@ -20,11 +20,11 @@
 					<view class="entry-title">开始点餐</view>
 					<view class="entry-desc">按分类快速选菜</view>
 				</navigator>
-				<navigator class="entry-card entry-card-large" open-type="navigate" url="/pages/addresses/addresses" hover-class="none">
+				<navigator class="entry-card entry-card-large" open-type="navigate" url="/pages/addresses/addresses?mode=select-dining" hover-class="none">
 					<view class="entry-badge">FAMILY</view>
 					<image src="/static/images/home/home_icon_waimai1.png" mode="widthFix"></image>
-					<view class="entry-title">选择成员</view>
-					<view class="entry-desc">先决定今天谁来吃</view>
+					<view class="entry-title">今日用餐成员</view>
+					<view class="entry-desc">勾选今天一起吃饭的家人</view>
 				</navigator>
 			</view>
 			<view class="section-2">
@@ -48,22 +48,15 @@
 			<view class="section-3">
 				<view class="my-integral">
 					<view class="member-card-head">
-						<view class="member-label">家庭成员卡</view>
+						<view class="member-label">今日用餐成员</view>
 					</view>
-					<view class="member-main">
-						<view class="member-avatar">
-							{{ currentMember ? currentMember.name.slice(0, 1) : '家' }}
-						</view>
-						<view class="member-copy">
-							<view class="member-name-row">
-								<view class="member-name">{{ currentMember ? currentMember.name : '未选择成员' }}</view>
-							</view>
-							<view class="member-family">{{ familyName || 'Jeddy 的家庭餐桌' }}</view>
+					<view class="member-list" v-if="selectedDiningMembers.length">
+						<view class="member-chip" v-for="member in selectedDiningMembers" :key="member.id">
+							<image :src="member.avatar || '/static/images/tabbar/my.png'" class="member-chip-avatar"></image>
+							<view class="member-chip-name">{{ member.name }}</view>
 						</view>
 					</view>
-					<view class="member-note">
-						{{ currentMember && currentMember.preferences ? currentMember.preferences : '今天的家庭菜单由你来决定' }}
-					</view>
+					<view class="member-empty" v-else>还没有选择今天的用餐成员</view>
 				</view>
 			</view>
 		</view>
@@ -108,11 +101,8 @@ export default {
 		appStore() {
 			return useAppStore()
 		},
-		familyName() {
-			return this.appStore.familyName
-		},
-		currentMember() {
-			return this.appStore.currentMember
+		selectedDiningMembers() {
+			return this.appStore.familyMembers.filter(member => this.appStore.selectedDiningMemberIds.includes(member.id))
 		}
 	}
 }
@@ -314,8 +304,6 @@ page {
 
 .section-3 {
 	margin-bottom: 30rpx;
-	font-size: $font-size-base;
-	color: $text-color-assist;
 	padding: 0 10rpx;
 
 	.my-integral {
@@ -340,58 +328,39 @@ page {
 			padding: 10rpx 18rpx;
 			border-radius: 999rpx;
 		}
-
-		.member-main {
-			display: flex;
-			align-items: center;
-			margin-bottom: 16rpx;
-		}
-
-		.member-avatar {
-			width: 96rpx;
-			height: 96rpx;
-			border-radius: 50%;
-			background: linear-gradient(135deg, #dbeedb 0%, #c4e4c8 100%);
-			color: #2f5f3f;
-			display: flex;
-			align-items: center;
-			justify-content: center;
-			font-size: 42rpx;
-			font-weight: 700;
-			margin-right: 24rpx;
-			flex-shrink: 0;
-		}
-
-		.member-copy {
-			flex: 1;
-			overflow: hidden;
-		}
-
-		.member-name-row {
-			display: flex;
-			align-items: center;
-			margin-bottom: 8rpx;
-		}
-
-		.member-name {
-			font-size: 38rpx;
-			color: #264436;
-			font-weight: 700;
-		}
-
-		.member-family {
-			font-size: 26rpx;
-			color: #7c8e7f;
-			white-space: nowrap;
-			overflow: hidden;
-			text-overflow: ellipsis;
-		}
-
-		.member-note {
-			font-size: 24rpx;
-			color: #6f8b72;
-			line-height: 1.6;
-		}
 	}
+}
+
+.member-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 18rpx;
+}
+
+.member-chip {
+	display: flex;
+	align-items: center;
+	padding: 12rpx 18rpx 12rpx 12rpx;
+	border-radius: 999rpx;
+	background: #edf6ed;
+	color: #345c40;
+}
+
+.member-chip-avatar {
+	width: 52rpx;
+	height: 52rpx;
+	border-radius: 50%;
+	margin-right: 12rpx;
+	flex-shrink: 0;
+}
+
+.member-chip-name {
+	font-size: 24rpx;
+}
+
+.member-empty {
+	font-size: 24rpx;
+	line-height: 1.6;
+	color: #6f8b72;
 }
 </style>

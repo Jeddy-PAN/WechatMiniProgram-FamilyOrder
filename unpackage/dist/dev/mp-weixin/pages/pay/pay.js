@@ -15,6 +15,9 @@ const _sfc_main = {
     currentMember() {
       return this.appStore.currentMember;
     },
+    selectedDiningMembers() {
+      return this.appStore.familyMembers.filter((member) => this.appStore.selectedDiningMemberIds.includes(member.id));
+    },
     orderType() {
       return this.appStore.orderType;
     },
@@ -29,6 +32,19 @@ const _sfc_main = {
     },
     modeText() {
       return this.orderType === "takeout" ? "打包带走，适合晚点吃或顺手带走。" : "在家吃，默认按家庭用餐节奏准备。";
+    },
+    diningCountText() {
+      return `${this.selectedDiningMembers.length || 1}人用餐`;
+    },
+    diningNamesText() {
+      if (!this.selectedDiningMembers.length) {
+        return this.currentMember ? this.currentMember.name : "微信用户";
+      }
+      return this.selectedDiningMembers.map((member) => member.name).join("、");
+    },
+    preferencesText() {
+      const preferences = this.selectedDiningMembers.map((member) => member.preferences).filter(Boolean);
+      return preferences.length ? preferences.join("；") : "暂未设置";
     }
   },
   onShow() {
@@ -39,9 +55,9 @@ const _sfc_main = {
     materialsText(item) {
       return item.materials_text || "";
     },
-    chooseMember() {
+    chooseDiningMembers() {
       common_vendor.index.navigateTo({
-        url: "/pages/addresses/addresses"
+        url: "/pages/addresses/addresses?mode=select-dining"
       });
     },
     goRemark() {
@@ -57,9 +73,17 @@ const _sfc_main = {
         });
         return;
       }
+      if (!this.selectedDiningMembers.length) {
+        common_vendor.index.showToast({
+          title: "先选择用餐成员",
+          icon: "none"
+        });
+        return;
+      }
       const order = common_family.family.createOrder({
         cart: this.cart,
         member: this.currentMember,
+        diningMembers: this.selectedDiningMembers,
         remark: this.remark,
         diningMode: this.orderType
       });
@@ -79,11 +103,12 @@ const _sfc_main = {
 };
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return {
-    a: common_vendor.t($options.currentMember ? $options.currentMember.name : "未选择"),
-    b: common_vendor.o((...args) => $options.chooseMember && $options.chooseMember(...args), "43"),
-    c: common_vendor.t($options.modeText),
-    d: common_vendor.t($options.cartNum),
-    e: common_vendor.f($data.cart, (item, index, i0) => {
+    a: common_vendor.t($options.diningCountText),
+    b: common_vendor.t($options.diningNamesText),
+    c: common_vendor.o((...args) => $options.chooseDiningMembers && $options.chooseDiningMembers(...args), "8b"),
+    d: common_vendor.t($options.modeText),
+    e: common_vendor.t($options.cartNum),
+    f: common_vendor.f($data.cart, (item, index, i0) => {
       return common_vendor.e({
         a: common_vendor.t(item.name),
         b: $options.materialsText(item)
@@ -95,13 +120,13 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         f: index
       });
     }),
-    f: common_vendor.t($options.remark || "写一下口味和特殊要求"),
-    g: common_vendor.o((...args) => $options.goRemark && $options.goRemark(...args), "d8"),
-    h: common_vendor.t($options.cartNum),
-    i: common_vendor.t($options.cartAmount),
-    j: common_vendor.t($options.currentMember ? $options.currentMember.preferences : "未设置"),
-    k: common_vendor.t($options.cartAmount),
-    l: common_vendor.o((...args) => $options.submitOrder && $options.submitOrder(...args), "13")
+    g: common_vendor.t($options.remark || "写一下口味和特殊要求"),
+    h: common_vendor.o((...args) => $options.goRemark && $options.goRemark(...args), "83"),
+    i: common_vendor.t($options.cartNum),
+    j: common_vendor.t($options.cartAmount),
+    k: common_vendor.t($options.preferencesText),
+    l: common_vendor.t($options.cartAmount),
+    m: common_vendor.o((...args) => $options.submitOrder && $options.submitOrder(...args), "23")
   };
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-3a7adb9e"]]);

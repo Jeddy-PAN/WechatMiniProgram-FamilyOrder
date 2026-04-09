@@ -1,4 +1,4 @@
-﻿<template>
+<template>
 	<view class="container">
 		<view class="header">
 			<view class="search-box">
@@ -9,13 +9,13 @@
 			</view>
 			<view class="center">
 				<view class="store">
-					<view class="title" @tap="selectMember">
+					<view class="title" @tap="selectDiningMembers">
 						<image
 							:src="orderType === 'takein' ? '/static/images/common/star_normal.png' : '/static/images/order/order_icon_address.png'"
 							class="left-icon"
 						/>
 						<view class="address">
-							{{ currentMember ? currentMember.name : '选择今天点餐的人' }}
+							{{ diningSummary }}
 						</view>
 						<image src="/static/images/common/black_arrow_right.png" class="right-icon"></image>
 					</view>
@@ -27,9 +27,6 @@
 							打包带走
 						</button>
 					</view>
-				</view>
-				<view class="location">
-					{{ currentMember ? currentMember.preferences : '先挑一个家人，再开始点菜' }}
 				</view>
 			</view>
 			<view class="notices">
@@ -136,8 +133,15 @@ export default {
 		orderType() {
 			return this.appStore.orderType
 		},
-		currentMember() {
-			return this.appStore.currentMember
+		selectedDiningMembers() {
+			return this.appStore.familyMembers.filter(member => this.appStore.selectedDiningMemberIds.includes(member.id))
+		},
+		diningSummary() {
+			const names = this.selectedDiningMembers.map(member => member.name)
+			if (!names.length) {
+				return `1人用餐：${this.appStore.currentMember ? this.appStore.currentMember.name : '微信用户'}`
+			}
+			return `${names.length}人用餐：${names.join('、')}`
 		},
 		productCartNum() {
 			return id =>
@@ -167,9 +171,9 @@ export default {
 		syncCart() {
 			uni.setStorageSync('cart', this.cart)
 		},
-		selectMember() {
+		selectDiningMembers() {
 			uni.navigateTo({
-				url: '/pages/addresses/addresses'
+				url: '/pages/addresses/addresses?mode=select-dining'
 			})
 		},
 		switchOrderType(type) {
@@ -281,6 +285,14 @@ export default {
 			if (!this.cart.length) {
 				uni.showToast({
 					title: '先选几道菜',
+					icon: 'none'
+				})
+				return
+			}
+
+			if (!this.selectedDiningMembers.length) {
+				uni.showToast({
+					title: '先选择用餐成员',
 					icon: 'none'
 				})
 				return

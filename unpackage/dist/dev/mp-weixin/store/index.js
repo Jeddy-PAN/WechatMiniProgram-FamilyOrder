@@ -7,6 +7,7 @@ const syncProfile = (state) => {
     diningMode: state.orderType,
     remark: state.remark,
     currentMemberId: state.currentMember ? state.currentMember.id : state.familyMembers[0].id,
+    diningMemberIds: state.selectedDiningMemberIds,
     members: state.familyMembers
   });
 };
@@ -18,6 +19,7 @@ const createState = () => {
     familyName: profile.familyName,
     familyMembers: profile.members,
     currentMember: common_family.family.getCurrentMember(profile),
+    selectedDiningMemberIds: profile.diningMemberIds,
     orderType: profile.diningMode,
     addresses: [],
     address: {},
@@ -38,10 +40,6 @@ const useAppStore = common_vendor.defineStore("app", {
       this.remark = remark;
       syncProfile(this);
     },
-    SET_CURRENT_MEMBER(member) {
-      this.currentMember = member;
-      syncProfile(this);
-    },
     SET_FAMILY_MEMBER(member) {
       const index = this.familyMembers.findIndex((item) => item.id === member.id);
       if (index > -1) {
@@ -52,6 +50,30 @@ const useAppStore = common_vendor.defineStore("app", {
       if (this.currentMember && this.currentMember.id === member.id) {
         this.currentMember = member;
       }
+      syncProfile(this);
+    },
+    SET_DINING_MEMBER_IDS(memberIds) {
+      const validIds = this.familyMembers.map((item) => item.id);
+      const nextIds = memberIds.filter((id) => validIds.includes(id));
+      this.selectedDiningMemberIds = nextIds.length ? nextIds : [this.currentMember.id];
+      syncProfile(this);
+    },
+    TOGGLE_DINING_MEMBER(memberId) {
+      const exists = this.selectedDiningMemberIds.includes(memberId);
+      if (exists) {
+        const nextIds = this.selectedDiningMemberIds.filter((id) => id !== memberId);
+        this.selectedDiningMemberIds = nextIds.length ? nextIds : [this.currentMember.id];
+      } else {
+        this.selectedDiningMemberIds = [...this.selectedDiningMemberIds, memberId];
+      }
+      syncProfile(this);
+    },
+    SELECT_ALL_DINING_MEMBERS() {
+      this.selectedDiningMemberIds = this.familyMembers.map((item) => item.id);
+      syncProfile(this);
+    },
+    CLEAR_DINING_MEMBERS() {
+      this.selectedDiningMemberIds = [this.currentMember.id];
       syncProfile(this);
     },
     SET_FAMILY_NAME(familyName) {

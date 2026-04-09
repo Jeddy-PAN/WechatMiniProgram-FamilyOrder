@@ -9,7 +9,7 @@
 				<view class="order-list">
 					<view class="order" v-for="order in currentList" :key="order.id">
 						<view class="header" @tap="toDetail(order)">
-							<view class="flex-fill font-size-medium">{{ order.member ? order.member.name : '家庭订单' }}</view>
+							<view class="flex-fill font-size-medium">{{ diningSummary(order) }}</view>
 							<view class="status">
 								<view>{{ order.statusText }}</view>
 								<image src="/static/images/common/black_arrow_right.png"></image>
@@ -69,6 +69,12 @@ export default {
 		this.orders = family.getOrders()
 	},
 	methods: {
+		diningSummary(order) {
+			if (order.dining_summary) {
+				return `${order.dining_count || 1}人用餐：${order.dining_summary}`
+			}
+			return order.member ? order.member.name : '家庭订单'
+		},
 		switchTab(index) {
 			this.tabIndex = index
 		},

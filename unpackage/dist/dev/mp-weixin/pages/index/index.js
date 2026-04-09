@@ -33,8 +33,15 @@ const _sfc_main = {
     orderType() {
       return this.appStore.orderType;
     },
-    currentMember() {
-      return this.appStore.currentMember;
+    selectedDiningMembers() {
+      return this.appStore.familyMembers.filter((member) => this.appStore.selectedDiningMemberIds.includes(member.id));
+    },
+    diningSummary() {
+      const names = this.selectedDiningMembers.map((member) => member.name);
+      if (!names.length) {
+        return `1人用餐：${this.appStore.currentMember ? this.appStore.currentMember.name : "微信用户"}`;
+      }
+      return `${names.length}人用餐：${names.join("、")}`;
     },
     productCartNum() {
       return (id) => this.cart.reduce((acc, cur) => {
@@ -63,9 +70,9 @@ const _sfc_main = {
     syncCart() {
       common_vendor.index.setStorageSync("cart", this.cart);
     },
-    selectMember() {
+    selectDiningMembers() {
       common_vendor.index.navigateTo({
-        url: "/pages/addresses/addresses"
+        url: "/pages/addresses/addresses?mode=select-dining"
       });
     },
     switchOrderType(type) {
@@ -175,6 +182,13 @@ const _sfc_main = {
         });
         return;
       }
+      if (!this.selectedDiningMembers.length) {
+        common_vendor.index.showToast({
+          title: "先选择用餐成员",
+          icon: "none"
+        });
+        return;
+      }
       this.syncCart();
       common_vendor.index.navigateTo({
         url: "/pages/pay/pay"
@@ -194,22 +208,21 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     a: common_assets._imports_0$4,
     b: common_vendor.o(($event) => $data.showSearch = true, "e7"),
     c: $options.orderType === "takein" ? "/static/images/common/star_normal.png" : "/static/images/order/order_icon_address.png",
-    d: common_vendor.t($options.currentMember ? $options.currentMember.name : "选择今天点餐的人"),
+    d: common_vendor.t($options.diningSummary),
     e: common_assets._imports_4,
-    f: common_vendor.o((...args) => $options.selectMember && $options.selectMember(...args), "ce"),
+    f: common_vendor.o((...args) => $options.selectDiningMembers && $options.selectDiningMembers(...args), "04"),
     g: $options.orderType === "takein" ? 1 : "",
-    h: common_vendor.o(($event) => $options.switchOrderType("takein"), "04"),
+    h: common_vendor.o(($event) => $options.switchOrderType("takein"), "bd"),
     i: $options.orderType === "takeout" ? 1 : "",
-    j: common_vendor.o(($event) => $options.switchOrderType("takeout"), "06"),
-    k: common_vendor.t($options.currentMember ? $options.currentMember.preferences : "先挑一个家人，再开始点菜"),
-    l: common_vendor.f($data.notices, (notice, index, i0) => {
+    j: common_vendor.o(($event) => $options.switchOrderType("takeout"), "a9"),
+    k: common_vendor.f($data.notices, (notice, index, i0) => {
       return {
         a: notice.image,
         b: common_vendor.t(notice.content),
         c: index
       };
     }),
-    m: common_vendor.f($data.categories, (category, index, i0) => {
+    l: common_vendor.f($data.categories, (category, index, i0) => {
       return {
         a: category.category_image_url,
         b: common_vendor.t(category.name),
@@ -218,13 +231,13 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         e: index
       };
     }),
-    n: common_vendor.f($data.ads, (ad, index, i0) => {
+    m: common_vendor.f($data.ads, (ad, index, i0) => {
       return {
         a: ad,
         b: index
       };
     }),
-    o: common_vendor.f($data.categories, (category, index, i0) => {
+    n: common_vendor.f($data.categories, (category, index, i0) => {
       return {
         a: common_vendor.t(category.name),
         b: common_vendor.f(category.products, (product, key, i1) => {
@@ -257,24 +270,24 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         d: "products-" + category.id
       };
     }),
-    p: $data.productsScrollTop,
-    q: common_vendor.o((...args) => $options.productsScroll && $options.productsScroll(...args), "b4"),
-    r: common_vendor.o($options.closeProductDetailModal, "dc"),
-    s: common_vendor.o($options.handleAddToCartInModal, "5b"),
-    t: common_vendor.p({
+    o: $data.productsScrollTop,
+    p: common_vendor.o((...args) => $options.productsScroll && $options.productsScroll(...args), "cd"),
+    q: common_vendor.o($options.closeProductDetailModal, "85"),
+    r: common_vendor.o($options.handleAddToCartInModal, "6e"),
+    s: common_vendor.p({
       product: $data.product,
       visible: $data.productModalVisible
     }),
-    v: common_vendor.o($options.handleAddToCart, "c5"),
-    w: common_vendor.o($options.handleMinusFromCart, "79"),
-    x: common_vendor.o($options.clearCart, "bf"),
-    y: common_vendor.o($options.pay, "63"),
-    z: common_vendor.p({
+    t: common_vendor.o($options.handleAddToCart, "f4"),
+    v: common_vendor.o($options.handleMinusFromCart, "e2"),
+    w: common_vendor.o($options.clearCart, "49"),
+    x: common_vendor.o($options.pay, "76"),
+    y: common_vendor.p({
       cart: $data.cart
     }),
-    A: common_vendor.o(($event) => $data.showSearch = false, "e9"),
-    B: common_vendor.o($options.showProductDetailModal, "40"),
-    C: common_vendor.p({
+    z: common_vendor.o(($event) => $data.showSearch = false, "a3"),
+    A: common_vendor.o($options.showProductDetailModal, "79"),
+    B: common_vendor.p({
       show: $data.showSearch,
       categories: $data.categories
     })

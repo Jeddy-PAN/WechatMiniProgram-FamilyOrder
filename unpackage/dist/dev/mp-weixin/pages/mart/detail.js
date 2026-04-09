@@ -46,7 +46,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     j: common_vendor.p({
       html: $data.detail.describe
     }),
-    k: common_assets._imports_0$9,
+    k: common_assets._imports_0$8,
     l: common_assets._imports_1$4
   };
 }

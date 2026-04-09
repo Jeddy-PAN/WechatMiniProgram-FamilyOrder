@@ -10,6 +10,21 @@ const _sfc_main = {
     };
   },
   computed: {
+    diningSummary() {
+      if (this.order.dining_summary) {
+        return `${this.order.dining_count || 1}人用餐：${this.order.dining_summary}`;
+      }
+      return this.order.member ? this.order.member.name : "家庭订单";
+    },
+    diningPreferences() {
+      if (Array.isArray(this.order.dining_members) && this.order.dining_members.length) {
+        const preferences = this.order.dining_members.map((item) => item.preferences).filter(Boolean);
+        if (preferences.length) {
+          return preferences.join("；");
+        }
+      }
+      return this.order.member ? this.order.member.preferences : this.order.shop ? this.order.shop.address : "";
+    },
     materialsText() {
       return (materials) => {
         if (!materials || !materials.length) {
@@ -74,7 +89,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
     a: $data.order.id
   }, $data.order.id ? {
-    b: common_assets._imports_0$10,
+    b: common_assets._imports_0$9,
     c: common_vendor.o((...args) => $options.reorder && $options.reorder(...args), "66")
   } : {}, {
     d: $data.order.id
@@ -82,10 +97,10 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     e: common_assets._imports_1$5,
     f: common_vendor.t($data.order.statusText),
     g: common_vendor.t($data.order.status === "done" ? "这餐已经归档，可继续再来一单。" : "订单已提交，家里人现在可以看到这份餐单。"),
-    h: common_vendor.t($data.order.member ? $data.order.member.name : "家庭订单"),
-    i: common_vendor.t($data.order.member ? $data.order.member.preferences : $data.order.shop.address),
+    h: common_vendor.t($options.diningSummary),
+    i: common_vendor.t($options.diningPreferences),
     j: common_assets._imports_2$4,
-    k: common_assets._imports_3$3,
+    k: common_assets._imports_3$4,
     l: common_vendor.p({
       padding: "50rpx 40rpx",
       ["line-right"]: true,
@@ -120,7 +135,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     x: $data.order.status !== "done"
   }, $data.order.status !== "done" ? {
     y: common_assets._imports_4,
-    z: common_vendor.o((...args) => $options.markDone && $options.markDone(...args), "d4")
+    z: common_vendor.o((...args) => $options.markDone && $options.markDone(...args), "a5")
   } : {}) : {
     A: common_assets._imports_5
   });
