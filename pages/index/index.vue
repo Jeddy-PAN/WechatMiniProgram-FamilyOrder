@@ -77,7 +77,7 @@
 									</view>
 									<view class="description">{{ product.description }}</view>
 									<view class="price">
-										<view>￥{{ product.price }}</view>
+										<view class="summary-text">{{ productSummary(product) }}</view>
 										<actions
 											:materials-btn="!product.is_single"
 											@materials="showProductDetailModal(product)"
@@ -235,6 +235,15 @@ export default {
 		clearCart() {
 			this.cart = []
 			this.syncCart()
+		},
+		productSummary(product) {
+			if (product.recipe_text) {
+				return '查看用料与做法'
+			}
+			if (Array.isArray(product.materials) && product.materials.length) {
+				return '可调整做法'
+			}
+			return '家庭菜谱'
 		},
 		handleMenuSelected(id) {
 			const current = this.categories.find(item => item.id === id)

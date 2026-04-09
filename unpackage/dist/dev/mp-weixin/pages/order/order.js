@@ -1,34 +1,79 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
-const common_family = require("../../common/family.js");
+const common_cloudData = require("../../common/cloud-data.js");
 const common_assets = require("../../common/assets.js");
+const TABS = [
+  { key: "all", label: "全部" },
+  { key: "pending", label: "待安排" },
+  { key: "done", label: "已安排" }
+];
 const _sfc_main = {
   data() {
     return {
+      tabs: TABS,
       tabIndex: 0,
-      orders: []
+      orders: [],
+      updatingOrderIds: []
     };
   },
   computed: {
+    currentTabKey() {
+      return this.tabs[this.tabIndex] ? this.tabs[this.tabIndex].key : "all";
+    },
     currentList() {
-      return this.tabIndex ? this.doneOrders : this.pendingOrders;
+      if (this.currentTabKey === "pending") {
+        return this.pendingOrders;
+      }
+      if (this.currentTabKey === "done") {
+        return this.doneOrders;
+      }
+      return this.orders;
     },
     pendingOrders() {
-      return this.orders.filter((item) => item.status !== "done");
+      return this.orders.filter((item) => item.status === "pending");
     },
     doneOrders() {
-      return this.orders.filter((item) => item.status === "done");
+      return this.orders.filter((item) => item.status === "done" || item.status === "cancelled");
+    },
+    emptyText() {
+      if (this.currentTabKey === "pending") {
+        return "还没有待安排的订单";
+      }
+      if (this.currentTabKey === "done") {
+        return "还没有已安排的订单";
+      }
+      return "还没有任何订单记录";
     }
   },
-  onShow() {
-    this.orders = common_family.family.getOrders();
+  async onShow() {
+    await this.loadOrders();
   },
   methods: {
+    confirmAction({ title, content }) {
+      return new Promise((resolve) => {
+        common_vendor.index.showModal({
+          title,
+          content,
+          success: (res) => resolve(!!res.confirm),
+          fail: () => resolve(false)
+        });
+      });
+    },
+    async loadOrders() {
+      this.orders = await common_cloudData.listOrders();
+    },
+    isUpdating(orderId) {
+      return this.updatingOrderIds.includes(orderId);
+    },
     diningSummary(order) {
       if (order.dining_summary) {
         return `${order.dining_count || 1}人用餐：${order.dining_summary}`;
       }
       return order.member ? order.member.name : "家庭订单";
+    },
+    orderDishSummary(order) {
+      const total = Array.isArray(order.items) ? order.items.reduce((sum, item) => sum + Number(item.quantity || 0), 0) : 0;
+      return `${total || 0}份菜品`;
     },
     switchTab(index) {
       this.tabIndex = index;
@@ -44,11 +89,14 @@ const _sfc_main = {
       });
     },
     reorder(order) {
+      if (!order || !Array.isArray(order.items) || !order.items.length) {
+        return;
+      }
       const cart = order.items.map((item) => ({
         id: item.product_id,
         cate_id: item.category_id,
         name: item.name,
-        price: item.price,
+        price: item.price || "0",
         number: item.quantity,
         image: item.image,
         is_single: !item.materials.length,
@@ -58,19 +106,53 @@ const _sfc_main = {
       common_vendor.index.switchTab({
         url: "/pages/index/index"
       });
+    },
+    async changeOrderStatus(order, action) {
+      const content = action === "done" ? "确认将这笔订单标记为已完成吗？" : "确认取消这笔订单吗？";
+      const title = action === "done" ? "标记完成" : "取消订单";
+      const confirmed = await this.confirmAction({
+        title,
+        content
+      });
+      if (!confirmed) {
+        return;
+      }
+      this.updatingOrderIds = [...this.updatingOrderIds, order.id];
+      try {
+        await common_cloudData.updateOrder({
+          orderId: order.id,
+          action
+        });
+        common_vendor.index.showToast({
+          title: action === "done" ? "已标记完成" : "订单已取消",
+          icon: "success"
+        });
+        await this.loadOrders();
+      } catch (error) {
+        common_vendor.index.showToast({
+          title: error.message || "订单更新失败",
+          icon: "none"
+        });
+      } finally {
+        this.updatingOrderIds = this.updatingOrderIds.filter((id) => id !== order.id);
+      }
     }
   }
 };
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
-    a: !$data.tabIndex ? 1 : "",
-    b: common_vendor.o(($event) => $options.switchTab(0), "02"),
-    c: $data.tabIndex ? 1 : "",
-    d: common_vendor.o(($event) => $options.switchTab(1), "6c"),
-    e: $options.currentList.length
-  }, $options.currentList.length ? {
-    f: common_vendor.f($options.currentList, (order, k0, i0) => {
+    a: common_vendor.f($data.tabs, (tab, index, i0) => {
       return {
+        a: common_vendor.t(tab.label),
+        b: tab.key,
+        c: $data.tabIndex === index ? 1 : "",
+        d: common_vendor.o(($event) => $options.switchTab(index), tab.key)
+      };
+    }),
+    b: $options.currentList.length
+  }, $options.currentList.length ? {
+    c: common_vendor.f($options.currentList, (order, k0, i0) => {
+      return common_vendor.e({
         a: common_vendor.t($options.diningSummary(order)),
         b: common_vendor.t(order.statusText),
         c: common_vendor.o(($event) => $options.toDetail(order), order.id),
@@ -84,17 +166,25 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         e: common_vendor.t(order.no),
         f: common_vendor.t(order.created_at),
         g: common_vendor.t(order.pickup_type),
-        h: common_vendor.t(order.total_fee),
+        h: common_vendor.t($options.orderDishSummary(order)),
         i: common_vendor.o(($event) => $options.toDetail(order), order.id),
-        j: common_vendor.o(($event) => $options.reorder(order), order.id),
-        k: order.id
-      };
+        j: order.status === "pending"
+      }, order.status === "pending" ? {
+        k: $options.isUpdating(order.id),
+        l: common_vendor.o(($event) => $options.changeOrderStatus(order, "cancelled"), order.id),
+        m: $options.isUpdating(order.id),
+        n: common_vendor.o(($event) => $options.changeOrderStatus(order, "done"), order.id)
+      } : {
+        o: common_vendor.o(($event) => $options.reorder(order), order.id)
+      }, {
+        p: order.id
+      });
     }),
-    g: common_assets._imports_4
+    d: common_assets._imports_7
   } : {
-    h: common_assets._imports_5,
-    i: common_vendor.t($data.tabIndex ? "还没有完成过的订单" : "还没有待处理订单"),
-    j: common_vendor.o((...args) => $options.goToOrder && $options.goToOrder(...args), "4e")
+    e: common_assets._imports_4,
+    f: common_vendor.t($options.emptyText),
+    g: common_vendor.o((...args) => $options.goToOrder && $options.goToOrder(...args), "12")
   });
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-93207a4f"]]);

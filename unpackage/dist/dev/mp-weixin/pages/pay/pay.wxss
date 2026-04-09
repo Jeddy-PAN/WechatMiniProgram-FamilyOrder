@@ -133,16 +133,9 @@
   padding-top: 2rpx;
 }
 .item-count.data-v-3a7adb9e {
-  min-width: 70rpx;
+  min-width: 90rpx;
   text-align: right;
   color: #7b9180;
-  margin-right: 20rpx;
-}
-.item-price.data-v-3a7adb9e {
-  min-width: 110rpx;
-  text-align: right;
-  font-weight: 700;
-  color: #264436;
 }
 .remark-row.data-v-3a7adb9e {
   display: flex;

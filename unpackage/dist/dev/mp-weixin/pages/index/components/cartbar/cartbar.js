@@ -17,8 +17,8 @@ const _sfc_main = {
     cartNum() {
       return this.cart.reduce((acc, cur) => acc + cur.number, 0);
     },
-    cartPrice() {
-      return this.cart.reduce((acc, cur) => acc + cur.number * Number(cur.price), 0).toFixed(2);
+    cartSummary() {
+      return `共 ${this.cartNum} 份`;
     }
   },
   data() {
@@ -77,17 +77,17 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     a: common_assets._imports_0$12,
     b: common_vendor.t($options.cartNum),
     c: common_vendor.o((...args) => $options.details && $options.details(...args), "15"),
-    d: common_vendor.t($options.cartPrice),
-    e: common_vendor.o((...args) => $options.pay && $options.pay(...args), "8a"),
+    d: common_vendor.t($options.cartSummary),
+    e: common_vendor.o((...args) => $options.pay && $options.pay(...args), "fe"),
     f: common_vendor.p({
       ["mode-class"]: ["slide-bottom"],
       show: !!$options.cartNum,
       styles: $data.cartBarStyles
     }),
     g: common_vendor.sr("cartPopup", "b76bd2de-1"),
-    h: common_vendor.o($options.add, "e8"),
-    i: common_vendor.o($options.minus, "93"),
-    j: common_vendor.o($options.clear, "30"),
+    h: common_vendor.o($options.add, "87"),
+    i: common_vendor.o($options.minus, "ca"),
+    j: common_vendor.o($options.clear, "45"),
     k: common_vendor.p({
       cart: $props.cart
     })

@@ -1,15 +1,31 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
-const common_family = require("../../common/family.js");
+const common_cloudData = require("../../common/cloud-data.js");
 const common_assets = require("../../common/assets.js");
 const _sfc_main = {
   data() {
     return {
       orderId: "",
-      order: {}
+      order: {},
+      submitting: false
     };
   },
   computed: {
+    canOperate() {
+      return this.order.status === "pending";
+    },
+    canReorder() {
+      return !!this.order.id && this.order.status === "done";
+    },
+    statusDescription() {
+      if (this.order.status === "done") {
+        return "这餐已经归档完成，后续可以继续参考这份菜单。";
+      }
+      if (this.order.status === "cancelled") {
+        return "这笔订单已经取消，不会再进入待安排。";
+      }
+      return "订单已经提交，家庭成员现在可以看到这份餐单。";
+    },
     diningSummary() {
       if (this.order.dining_summary) {
         return `${this.order.dining_count || 1}人用餐：${this.order.dining_summary}`;
@@ -25,13 +41,8 @@ const _sfc_main = {
       }
       return this.order.member ? this.order.member.preferences : this.order.shop ? this.order.shop.address : "";
     },
-    materialsText() {
-      return (materials) => {
-        if (!materials || !materials.length) {
-          return "默认做法";
-        }
-        return materials.map((item) => item.name).join(", ");
-      };
+    totalQuantity() {
+      return Array.isArray(this.order.items) ? this.order.items.reduce((sum, item) => sum + Number(item.quantity || 0), 0) : 0;
     }
   },
   onLoad(options) {
@@ -44,17 +55,52 @@ const _sfc_main = {
     }
   },
   methods: {
-    loadOrder() {
-      this.order = common_family.family.getOrderById(this.orderId) || {};
+    confirmAction({ title, content }) {
+      return new Promise((resolve) => {
+        common_vendor.index.showModal({
+          title,
+          content,
+          success: (res) => resolve(!!res.confirm),
+          fail: () => resolve(false)
+        });
+      });
     },
-    markDone() {
-      const next = common_family.family.updateOrderStatus(this.orderId, "done");
-      if (next) {
-        this.order = next;
+    materialsText(materials) {
+      if (!materials || !materials.length) {
+        return "默认做法";
+      }
+      return materials.map((item) => item.name).join(", ");
+    },
+    async loadOrder() {
+      this.order = await common_cloudData.getOrderDetail(this.orderId);
+    },
+    async submitAction(action) {
+      const title = action === "done" ? "标记完成" : "取消订单";
+      const content = action === "done" ? "确认将这笔订单标记为已完成吗？" : "确认取消这笔订单吗？";
+      const confirmed = await this.confirmAction({
+        title,
+        content
+      });
+      if (!confirmed) {
+        return;
+      }
+      this.submitting = true;
+      try {
+        this.order = await common_cloudData.updateOrder({
+          orderId: this.orderId,
+          action
+        });
         common_vendor.index.showToast({
-          title: "已归档到已完成",
+          title: action === "done" ? "已标记完成" : "订单已取消",
           icon: "success"
         });
+      } catch (error) {
+        common_vendor.index.showToast({
+          title: error.message || "订单更新失败",
+          icon: "none"
+        });
+      } finally {
+        this.submitting = false;
       }
     },
     reorder() {
@@ -64,7 +110,7 @@ const _sfc_main = {
         id: item.product_id,
         cate_id: item.category_id,
         name: item.name,
-        price: item.price,
+        price: item.price || "0",
         number: item.quantity,
         image: item.image,
         is_single: !item.materials.length,
@@ -87,8 +133,8 @@ if (!Math) {
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
-    a: $data.order.id
-  }, $data.order.id ? {
+    a: $options.canReorder
+  }, $options.canReorder ? {
     b: common_assets._imports_0$9,
     c: common_vendor.o((...args) => $options.reorder && $options.reorder(...args), "66")
   } : {}, {
@@ -96,7 +142,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   }, $data.order.id ? common_vendor.e({
     e: common_assets._imports_1$5,
     f: common_vendor.t($data.order.statusText),
-    g: common_vendor.t($data.order.status === "done" ? "这餐已经归档，可继续再来一单。" : "订单已提交，家里人现在可以看到这份餐单。"),
+    g: common_vendor.t($options.statusDescription),
     h: common_vendor.t($options.diningSummary),
     i: common_vendor.t($options.diningPreferences),
     j: common_assets._imports_2$4,
@@ -111,12 +157,11 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         a: common_vendor.t(item.sname),
         b: common_vendor.t($options.materialsText(item.materials)),
         c: common_vendor.t(item.quantity),
-        d: common_vendor.t(item.price),
-        e: index
+        d: index
       };
     }),
-    n: common_vendor.t($data.order.payment),
-    o: common_vendor.t($data.order.total_fee),
+    n: common_vendor.t($options.totalQuantity),
+    o: common_vendor.t($data.order.dining_count || 1),
     p: common_vendor.p({
       padding: "0 40rpx",
       ["line-right"]: true,
@@ -132,12 +177,14 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       last: true,
       bgcolor: "#f6f6f6"
     }),
-    x: $data.order.status !== "done"
-  }, $data.order.status !== "done" ? {
-    y: common_assets._imports_4,
-    z: common_vendor.o((...args) => $options.markDone && $options.markDone(...args), "a5")
+    x: $options.canOperate
+  }, $options.canOperate ? {
+    y: $data.submitting,
+    z: common_vendor.o(($event) => $options.submitAction("cancelled"), "86"),
+    A: $data.submitting,
+    B: common_vendor.o(($event) => $options.submitAction("done"), "24")
   } : {}) : {
-    A: common_assets._imports_5
+    C: common_assets._imports_4
   });
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-6b23c96c"]]);

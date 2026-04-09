@@ -2,6 +2,8 @@
 Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 const common_vendor = require("./common/vendor.js");
 const store_index = require("./store/index.js");
+const common_cloud = require("./common/cloud.js");
+const common_cloudData = require("./common/cloud-data.js");
 const api_index = require("./api/index.js");
 const common_util = require("./common/util.js");
 if (!Math) {
@@ -31,7 +33,13 @@ if (!Math) {
   "./pages/my/member-benefit.js";
 }
 const _sfc_main = {
-  onLaunch: function() {
+  onLaunch: async function() {
+    common_cloud.initCloud();
+    const appStore = store_index.useAppStore(store_index.pinia);
+    const context = await common_cloudData.bootstrapUserContext();
+    if (context) {
+      appStore.APPLY_BOOTSTRAP_CONTEXT(context);
+    }
   },
   onShow: function() {
   },

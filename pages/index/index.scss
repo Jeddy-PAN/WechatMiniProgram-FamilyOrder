@@ -306,12 +306,15 @@
 				}
 				
 				.price {
-					font-size: $font-size-extra-lg;
-					color: #264436;
-					font-weight: 700;
 					display: flex;
 					align-items: center;
 					justify-content: space-between;
+
+					.summary-text {
+						font-size: $font-size-sm;
+						color: #6f8b72;
+						font-weight: 500;
+					}
 				}
 			}
 		}

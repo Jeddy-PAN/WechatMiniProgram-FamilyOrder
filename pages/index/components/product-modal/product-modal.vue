@@ -19,6 +19,10 @@
 				</view>
 				<view class="mb-10">菜品说明</view>
 				<view class="mb-20">{{ productData.description }}</view>
+				<template v-if="productData.recipe_text">
+					<view class="mb-10">用料与做法</view>
+					<view class="recipe-text mb-20">{{ productData.recipe_text }}</view>
+				</template>
 				<view class="materials" v-for="(material, index) in productData.materials" :key="index">
 					<view class="group-name">{{ material.group_name }}</view>
 					<view class="values">
@@ -32,7 +36,7 @@
 		<view class="bottom" :style="{ height: !productData.is_single ? '250rpx' : '200rpx' }">
 			<view class="d-flex align-items-center">
 				<view class="price-and-materials">
-					<view class="price">￥{{ selectedPrice }}</view>
+					<view class="price">{{ modalSummary }}</view>
 					<view class="materials" v-show="selectedMaterials">{{ selectedMaterials }}</view>
 				</view>
 				<actions :number="productData.number" @add="add" @minus="minus"></actions>
@@ -103,6 +107,15 @@ export default {
 		},
 		selectedPrice() {
 			return (Number(this.productData.price || 0) + this.selectedExtraPrice).toFixed(2)
+		},
+		modalSummary() {
+			if (this.productData.recipe_text) {
+				return '家庭菜谱'
+			}
+			if (this.selectedMaterials) {
+				return '已选做法'
+			}
+			return '默认做法'
 		}
 	},
 	methods: {
@@ -203,6 +216,11 @@ export default {
 		}
 	}
 
+	.recipe-text {
+		line-height: 1.7;
+		white-space: pre-wrap;
+	}
+
 	.materials {
 		width: 80%;
 		margin-bottom: 20rpx;
@@ -258,8 +276,8 @@ export default {
 
 		.price {
 			color: $text-color-base;
-			font-size: $font-size-extra-lg;
-			font-weight: bold;
+			font-size: $font-size-medium;
+			font-weight: 600;
 		}
 
 		.materials {

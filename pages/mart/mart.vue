@@ -19,7 +19,7 @@
 						<view class="sub">{{ product.description }}</view>
 					</view>
 					<view class="extra">
-						<view class="price">￥{{ product.price }}</view>
+						<view class="price">{{ productSummary(product) }}</view>
 						<view class="action">
 							<view class="add-btn" @tap.stop="handleRecommendAction(product)">+</view>
 						</view>
@@ -143,6 +143,15 @@ export default {
 		clearCart() {
 			this.cart = []
 			this.syncCart()
+		},
+		productSummary(product) {
+			if (product.recipe_text) {
+				return '查看做法'
+			}
+			if (Array.isArray(product.materials) && product.materials.length) {
+				return '可调整'
+			}
+			return '家庭菜谱'
 		},
 		pay() {
 			if (!this.cart.length) {

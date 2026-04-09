@@ -61,8 +61,8 @@
   top: 0;
 }
 .left .price.data-v-b76bd2de {
-  font-size: 36rpx;
-  font-weight: bold;
+  font-size: 32rpx;
+  font-weight: 600;
   color: #264436;
 }
 .right.data-v-b76bd2de {

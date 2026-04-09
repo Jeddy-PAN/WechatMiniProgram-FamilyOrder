@@ -79,6 +79,10 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.content .recipe-text.data-v-306a5518 {
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
 .content .materials.data-v-306a5518 {
   width: 80%;
   margin-bottom: 20rpx;
@@ -128,8 +132,8 @@
 }
 .bottom .price-and-materials .price.data-v-306a5518 {
   color: #264436;
-  font-size: 36rpx;
-  font-weight: bold;
+  font-size: 28rpx;
+  font-weight: 600;
 }
 .bottom .price-and-materials .materials.data-v-306a5518 {
   font-size: 24rpx;

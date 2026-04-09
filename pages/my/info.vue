@@ -81,7 +81,13 @@
 
 <script>
 import { useAppStore } from '@/store'
+import { initCloud } from '@/common/cloud.js'
+import { updateMyProfile } from '@/common/cloud-data.js'
 import { DEFAULT_MEMBER_AVATAR } from '@/common/family.js'
+
+const DEFAULT_FAMILY_NAME = '我们家'
+const DEFAULT_MEMBER_NAME = '微信用户'
+const DEFAULT_ROLE = '家庭成员'
 
 export default {
 	data() {
@@ -89,10 +95,12 @@ export default {
 			avatarDialogVisible: false,
 			nicknameDialogVisible: false,
 			nicknameDraft: '',
+			isSaving: false,
 			form: {
 				familyName: '',
 				name: '',
 				role: '',
+				avatarFileId: '',
 				avatar: DEFAULT_MEMBER_AVATAR,
 				phone: '',
 				preferences: ''
@@ -113,21 +121,25 @@ export default {
 			return this.form.avatar || DEFAULT_MEMBER_AVATAR
 		},
 		displayName() {
-			return this.form.name || '微信用户'
+			return this.form.name || DEFAULT_MEMBER_NAME
 		}
 	},
 	onShow() {
-		this.form = {
-			familyName: this.familyName || '我们家',
-			name: this.currentMember ? this.currentMember.name : '微信用户',
-			role: this.currentMember ? this.currentMember.role : '家庭成员',
-			avatar: this.currentMember && this.currentMember.avatar ? this.currentMember.avatar : DEFAULT_MEMBER_AVATAR,
-			phone: this.currentMember ? this.currentMember.phone : '',
-			preferences: this.currentMember ? this.currentMember.preferences : ''
-		}
-		this.nicknameDraft = this.form.name
+		this.resetForm()
 	},
 	methods: {
+		resetForm() {
+			this.form = {
+				familyName: this.familyName || DEFAULT_FAMILY_NAME,
+				name: this.currentMember ? this.currentMember.name : DEFAULT_MEMBER_NAME,
+				role: this.currentMember ? this.currentMember.role : DEFAULT_ROLE,
+				avatarFileId: this.currentMember && this.currentMember.avatarFileId ? this.currentMember.avatarFileId : '',
+				avatar: this.currentMember && this.currentMember.avatar ? this.currentMember.avatar : DEFAULT_MEMBER_AVATAR,
+				phone: this.currentMember ? this.currentMember.phone : '',
+				preferences: this.currentMember ? this.currentMember.preferences : ''
+			}
+			this.nicknameDraft = this.form.name
+		},
 		openAvatarDialog() {
 			this.avatarDialogVisible = true
 		},
@@ -136,6 +148,7 @@ export default {
 		},
 		onChooseAvatar({ detail }) {
 			if (detail && detail.avatarUrl) {
+				this.form.avatarFileId = ''
 				this.form.avatar = detail.avatarUrl
 			}
 			this.closeAvatarDialog()
@@ -147,6 +160,7 @@ export default {
 				sourceType: ['album', 'camera'],
 				success: ({ tempFilePaths = [] }) => {
 					if (tempFilePaths.length) {
+						this.form.avatarFileId = ''
 						this.form.avatar = tempFilePaths[0]
 					}
 				},
@@ -156,7 +170,7 @@ export default {
 			})
 		},
 		openNicknameDialog() {
-			this.nicknameDraft = this.form.name || '微信用户'
+			this.nicknameDraft = this.form.name || DEFAULT_MEMBER_NAME
 			this.nicknameDialogVisible = true
 		},
 		closeNicknameDialog() {
@@ -166,26 +180,98 @@ export default {
 			this.nicknameDraft = detail.value
 		},
 		confirmNickname() {
-			this.form.name = this.nicknameDraft || '微信用户'
+			this.form.name = this.nicknameDraft || DEFAULT_MEMBER_NAME
 			this.closeNicknameDialog()
 		},
-		save() {
-			if (!this.currentMember) return
+		getAvatarExtension(filePath = '') {
+			const match = /\.([A-Za-z0-9]+)(?:\?|$)/.exec(filePath)
+			return match ? `.${match[1]}` : '.png'
+		},
+		async prepareAvatarPayload() {
+			const avatar = this.form.avatar || DEFAULT_MEMBER_AVATAR
+			const avatarFileId = this.form.avatarFileId || ''
 
-			this.appStore.SET_FAMILY_NAME(this.form.familyName || '我们家')
-			this.appStore.SET_FAMILY_MEMBER({
-				...this.currentMember,
-				name: this.form.name || '微信用户',
-				role: this.form.role || '家庭成员',
-				avatar: this.form.avatar || DEFAULT_MEMBER_AVATAR,
-				phone: this.form.phone || '',
-				preferences: this.form.preferences || ''
+			if (avatar === DEFAULT_MEMBER_AVATAR || avatar.startsWith('/static/')) {
+				return {
+					avatarFileId: '',
+					avatarUrl: avatar
+				}
+			}
+
+			if (avatarFileId) {
+				return {
+					avatarFileId,
+					avatarUrl: avatarFileId
+				}
+			}
+
+			if (avatar.startsWith('cloud://')) {
+				return {
+					avatarFileId: avatar,
+					avatarUrl: avatar
+				}
+			}
+
+			if (avatar.startsWith('http://') || avatar.startsWith('https://')) {
+				return {
+					avatarFileId: '',
+					avatarUrl: avatar
+				}
+			}
+
+			initCloud()
+			const cloudPath = `avatars/${Date.now()}-${Math.random().toString(36).slice(2)}${this.getAvatarExtension(avatar)}`
+			const { fileID } = await wx.cloud.uploadFile({
+				cloudPath,
+				filePath: avatar
 			})
 
-			uni.showToast({
-				title: '保存成功',
-				icon: 'success'
+			return {
+				avatarFileId: fileID,
+				avatarUrl: fileID
+			}
+		},
+		async save() {
+			if (!this.currentMember || this.isSaving) {
+				return
+			}
+
+			this.isSaving = true
+			uni.showLoading({
+				title: '保存中'
 			})
+
+			try {
+				const avatarPayload = await this.prepareAvatarPayload()
+				const context = await updateMyProfile({
+					familyName: this.form.familyName || DEFAULT_FAMILY_NAME,
+					displayName: this.form.name || DEFAULT_MEMBER_NAME,
+					role: this.form.role || DEFAULT_ROLE,
+					avatarFileId: avatarPayload.avatarFileId,
+					avatarUrl: avatarPayload.avatarUrl,
+					phone: this.form.phone || '',
+					preferences: this.form.preferences || ''
+				})
+
+				if (!context) {
+					throw new Error('Update profile returned empty context')
+				}
+
+				this.appStore.APPLY_BOOTSTRAP_CONTEXT(context)
+				this.resetForm()
+				uni.showToast({
+					title: '保存成功',
+					icon: 'success'
+				})
+			} catch (error) {
+				uni.showToast({
+					title: '保存失败',
+					icon: 'none'
+				})
+			} finally {
+				this.isSaving = false
+				uni.hideLoading()
+			}
 		}
 	}
 }

@@ -9,6 +9,7 @@ const api_martDetail = require("./martDetail.js");
 const api_hotSearch = require("./hotSearch.js");
 const api_historySearch = require("./historySearch.js");
 const api_giftCards = require("./giftCards.js");
+const common_cloudData = require("../common/cloud-data.js");
 const json = {
   categories: api_categories.categories,
   productList: api_productList.productList,
@@ -20,16 +21,37 @@ const json = {
   historySearch: api_historySearch.historySearch,
   giftCards: api_giftCards.giftCards
 };
-const api = (name, loading = true) => {
-  if (loading) {
+const cloudLoaders = {
+  categories: common_cloudData.loadCategoriesFromCloud
+};
+const api = async (name, options = {}, loading = true) => {
+  let payload = {};
+  let shouldShowLoading = loading;
+  if (typeof options === "boolean") {
+    shouldShowLoading = options;
+  } else if (options && typeof options === "object") {
+    payload = options;
+  }
+  if (shouldShowLoading) {
     common_vendor.index.showLoading();
   }
-  return new Promise((resolve) => {
-    setTimeout(() => {
+  try {
+    if (cloudLoaders[name]) {
+      const cloudResult = await cloudLoaders[name](payload);
+      if (cloudResult) {
+        return cloudResult;
+      }
+    }
+    return await new Promise((resolve) => {
+      setTimeout(() => {
+        resolve(json[name]);
+      }, 200);
+    });
+  } finally {
+    if (shouldShowLoading) {
       common_vendor.index.hideLoading();
-      resolve(json[name]);
-    }, 500);
-  });
+    }
+  }
 };
 exports.api = api;
 //# sourceMappingURL=../../.sourcemap/mp-weixin/api/index.js.map

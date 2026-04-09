@@ -1,7 +1,7 @@
 <template>
 	<view class="container">
 		<view class="header">
-			<button type="default" plain class="service-btn" @tap="reorder" v-if="order.id">
+			<button type="default" plain class="service-btn" @tap="reorder" v-if="canReorder">
 				<image src="/static/images/order/order_icon_service.png" />
 				<text>再来一单</text>
 			</button>
@@ -10,18 +10,16 @@
 			<view class="order-box">
 				<image src="/static/images/order/icon_making.png" class="status-icon" />
 				<view class="text-color-primary font-size-lg font-weight-bold mb-10">{{ order.statusText }}</view>
-				<view class="text-color-assist font-size-sm">
-					{{ order.status === 'done' ? '这餐已经归档，可继续再来一单。' : '订单已提交，家里人现在可以看到这份餐单。' }}
-				</view>
+				<view class="text-color-assist font-size-sm">{{ statusDescription }}</view>
 			</view>
 			<view class="flex-fill overflow-auto">
 				<view class="order-info">
 					<list-cell padding="50rpx 40rpx" line-right bgcolor="#f6f6f6">
-							<view class="w-100 d-flex align-items-center">
-								<view class="flex-fill d-flex flex-column overflow-hidden">
-									<view class="font-size-lg mb-10">{{ diningSummary }}</view>
-									<view class="font-size-extra-sm text-color-assist text-truncate">{{ diningPreferences }}</view>
-								</view>
+						<view class="w-100 d-flex align-items-center">
+							<view class="flex-fill d-flex flex-column overflow-hidden">
+								<view class="font-size-lg mb-10">{{ diningSummary }}</view>
+								<view class="font-size-extra-sm text-color-assist text-truncate">{{ diningPreferences }}</view>
+							</view>
 							<view class="d-flex align-items-center ml-20">
 								<image src="/static/images/order/icon_phone.png" class="phone-icon"></image>
 								<image src="/static/images/order/icon_map.png" class="map-icon"></image>
@@ -36,15 +34,14 @@
 									<view class="font-size-extra-sm text-color-assist">{{ materialsText(item.materials) }}</view>
 								</view>
 								<view class="flex-shrink-0 font-weight-bold ml-40">x{{ item.quantity }}</view>
-								<view class="flex-shrink-0 font-weight-bold ml-40">￥{{ item.price }}</view>
 							</view>
 							<view class="d-flex justify-content-between align-items-center mt-40 pb-30 border-dashed">
-								<view>商品总价</view>
-								<view>￥{{ order.payment }}</view>
+								<view>菜品份数</view>
+								<view>{{ totalQuantity }} 份</view>
 							</view>
 							<view class="d-flex justify-content-between align-items-center font-size-lg font-weight-bold mt-30 mb-40">
-								<view>合计</view>
-								<view>￥{{ order.total_fee }}</view>
+								<view>用餐成员</view>
+								<view>{{ order.dining_count || 1 }} 人</view>
 							</view>
 						</view>
 					</list-cell>
@@ -58,12 +55,25 @@
 						</view>
 					</list-cell>
 				</view>
-				<view class="order-invoice font-size-base d-flex justify-content-between align-items-center" @tap="markDone" v-if="order.status !== 'done'">
-					<view>这餐已经做完</view>
-					<view class="text-color-primary d-flex align-items-center">
-						<view>标记完成</view>
-						<image src="/static/images/common/black_arrow_right.png" class="jump-icon"></image>
-					</view>
+				<view class="order-actions" v-if="canOperate">
+					<button
+						type="default"
+						plain
+						class="action-btn warn-btn"
+						:disabled="submitting"
+						@tap="submitAction('cancelled')"
+					>
+						取消订单
+					</button>
+					<button
+						type="primary"
+						plain
+						class="action-btn primary-btn"
+						:disabled="submitting"
+						@tap="submitAction('done')"
+					>
+						标记完成
+					</button>
 				</view>
 			</view>
 		</view>
@@ -75,16 +85,34 @@
 </template>
 
 <script>
-import family from '@/common/family.js'
+import { getOrderDetail, updateOrder } from '@/common/cloud-data.js'
 
 export default {
 	data() {
 		return {
 			orderId: '',
-			order: {}
+			order: {},
+			submitting: false
 		}
 	},
 	computed: {
+		canOperate() {
+			return this.order.status === 'pending'
+		},
+		canReorder() {
+			return !!this.order.id && this.order.status === 'done'
+		},
+		statusDescription() {
+			if (this.order.status === 'done') {
+				return '这餐已经归档完成，后续可以继续参考这份菜单。'
+			}
+
+			if (this.order.status === 'cancelled') {
+				return '这笔订单已经取消，不会再进入待安排。'
+			}
+
+			return '订单已经提交，家庭成员现在可以看到这份餐单。'
+		},
 		diningSummary() {
 			if (this.order.dining_summary) {
 				return `${this.order.dining_count || 1}人用餐：${this.order.dining_summary}`
@@ -100,13 +128,10 @@ export default {
 			}
 			return this.order.member ? this.order.member.preferences : this.order.shop ? this.order.shop.address : ''
 		},
-		materialsText() {
-			return materials => {
-				if (!materials || !materials.length) {
-					return '默认做法'
-				}
-				return materials.map(item => item.name).join(', ')
-			}
+		totalQuantity() {
+			return Array.isArray(this.order.items)
+				? this.order.items.reduce((sum, item) => sum + Number(item.quantity || 0), 0)
+				: 0
 		}
 	},
 	onLoad(options) {
@@ -119,17 +144,55 @@ export default {
 		}
 	},
 	methods: {
-		loadOrder() {
-			this.order = family.getOrderById(this.orderId) || {}
+		confirmAction({ title, content }) {
+			return new Promise(resolve => {
+				uni.showModal({
+					title,
+					content,
+					success: res => resolve(!!res.confirm),
+					fail: () => resolve(false)
+				})
+			})
 		},
-		markDone() {
-			const next = family.updateOrderStatus(this.orderId, 'done')
-			if (next) {
-				this.order = next
+		materialsText(materials) {
+			if (!materials || !materials.length) {
+				return '默认做法'
+			}
+			return materials.map(item => item.name).join(', ')
+		},
+		async loadOrder() {
+			this.order = await getOrderDetail(this.orderId)
+		},
+		async submitAction(action) {
+			const title = action === 'done' ? '标记完成' : '取消订单'
+			const content = action === 'done' ? '确认将这笔订单标记为已完成吗？' : '确认取消这笔订单吗？'
+			const confirmed = await this.confirmAction({
+				title,
+				content
+			})
+
+			if (!confirmed) {
+				return
+			}
+
+			this.submitting = true
+
+			try {
+				this.order = await updateOrder({
+					orderId: this.orderId,
+					action
+				})
 				uni.showToast({
-					title: '已归档到已完成',
+					title: action === 'done' ? '已标记完成' : '订单已取消',
 					icon: 'success'
 				})
+			} catch (error) {
+				uni.showToast({
+					title: error.message || '订单更新失败',
+					icon: 'none'
+				})
+			} finally {
+				this.submitting = false
 			}
 		},
 		reorder() {
@@ -138,7 +201,7 @@ export default {
 				id: item.product_id,
 				cate_id: item.category_id,
 				name: item.name,
-				price: item.price,
+				price: item.price || '0',
 				number: item.quantity,
 				image: item.image,
 				is_single: !item.materials.length,
@@ -229,18 +292,30 @@ export default {
 	margin-bottom: 30rpx;
 }
 
-.order-invoice {
-	padding: 30rpx 40rpx;
-	border-radius: 30rpx;
-	box-shadow: 0 0 10rpx 0 rgba($color: #333, $alpha: 0.1);
-	margin-bottom: 60rpx;
-	background-color: #f6f6f6;
-}
+.order-actions {
+	display: flex;
+	gap: 20rpx;
+	padding-bottom: 60rpx;
 
-.jump-icon {
-	width: 24rpx;
-	height: 48rpx;
-	margin-left: 20rpx;
+	.action-btn {
+		flex: 1;
+		height: 84rpx;
+		line-height: 84rpx;
+		border-radius: 999rpx !important;
+		font-size: $font-size-base;
+	}
+
+	.warn-btn {
+		color: #b46a55 !important;
+		border-color: rgba(180, 106, 85, 0.35) !important;
+		background-color: #fff !important;
+	}
+
+	.primary-btn {
+		color: #7ead83 !important;
+		border-color: rgba(126, 173, 131, 0.35) !important;
+		background-color: #fff !important;
+	}
 }
 
 .empty {

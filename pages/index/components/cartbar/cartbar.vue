@@ -6,9 +6,9 @@
 					<image src="/static/images/index/icon_shopping_bag.png" class="shopbag-btn"></image>
 					<view class="badge">{{ cartNum }}</view>
 				</view>
-				<view class="price">￥{{ cartPrice }}</view>
+				<view class="price">{{ cartSummary }}</view>
 			</view>
-			<button type="default" class="right" plain hover-class="none" @tap="pay">确认</button>
+			<button type="default" class="right" plain hover-class="none" @tap="pay">去确认</button>
 		</uni-transition>
 		<cart-popup :cart="cart" ref="cartPopup" @add="add" @minus="minus" @clear="clear"></cart-popup>
 	</view>
@@ -32,8 +32,8 @@ export default {
 		cartNum() {
 			return this.cart.reduce((acc, cur) => acc + cur.number, 0)
 		},
-		cartPrice() {
-			return this.cart.reduce((acc, cur) => acc + cur.number * Number(cur.price), 0).toFixed(2)
+		cartSummary() {
+			return `共 ${this.cartNum} 份`
 		}
 	},
 	data() {
@@ -121,8 +121,8 @@ export default {
 	}
 
 	.price {
-		font-size: $font-size-extra-lg;
-		font-weight: bold;
+		font-size: $font-size-lg;
+		font-weight: 600;
 		color: $text-color-base;
 	}
 }

@@ -7,6 +7,7 @@ import martDetail from './martDetail.js'
 import hotSearch from './hotSearch.js'
 import historySearch from './historySearch.js'
 import giftCards from './giftCards.js'
+import { loadCategoriesFromCloud } from '../common/cloud-data.js'
 
 const json = {
 	categories,
@@ -20,15 +21,40 @@ const json = {
 	giftCards
 }
 
-export default (name, loading = true) => {
-	if(loading) {
+const cloudLoaders = {
+	categories: loadCategoriesFromCloud
+}
+
+export default async (name, options = {}, loading = true) => {
+	let payload = {}
+	let shouldShowLoading = loading
+
+	if (typeof options === 'boolean') {
+		shouldShowLoading = options
+	} else if (options && typeof options === 'object') {
+		payload = options
+	}
+
+	if (shouldShowLoading) {
 		uni.showLoading()
 	}
-	
-	return new Promise(resolve => {
-		setTimeout(() => {
+
+	try {
+		if (cloudLoaders[name]) {
+			const cloudResult = await cloudLoaders[name](payload)
+			if (cloudResult) {
+				return cloudResult
+			}
+		}
+
+		return await new Promise(resolve => {
+			setTimeout(() => {
+				resolve(json[name])
+			}, 200)
+		})
+	} finally {
+		if (shouldShowLoading) {
 			uni.hideLoading()
-			resolve(json[name])
-		}, 500)
-	})
+		}
+	}
 }

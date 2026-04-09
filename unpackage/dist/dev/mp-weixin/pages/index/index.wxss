@@ -294,12 +294,14 @@
   font-size: 24rpx;
 }
 .product-section .products-list .product .content .price {
-  font-size: 36rpx;
-  color: #264436;
-  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+.product-section .products-list .product .content .price .summary-text {
+  font-size: 24rpx;
+  color: #6f8b72;
+  font-weight: 500;
 }
 .cart-actions {
   display: flex;

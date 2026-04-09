@@ -28,7 +28,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     e: common_assets._imports_0$3,
     f: common_assets._imports_3$1,
     g: common_assets._imports_4$1,
-    h: common_assets._imports_5$1,
+    h: common_assets._imports_5,
     i: !$data.agree ? "/static/images/common/gouxuankuang.png" : "/static/images/common/round-black-selected.png",
     j: common_vendor.o(($event) => $data.agree = !$data.agree, "6b"),
     k: !$data.agree,

@@ -72,14 +72,13 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       }, item.materials_text ? {
         d: common_vendor.t(item.materials_text)
       } : {}, {
-        e: common_vendor.t(item.price),
-        f: common_vendor.o(($event) => $options.add(item), index),
-        g: common_vendor.o(($event) => $options.minus(item), index),
-        h: "3a553661-1-" + i0 + ",3a553661-0",
-        i: common_vendor.p({
+        e: common_vendor.o(($event) => $options.add(item), index),
+        f: common_vendor.o(($event) => $options.minus(item), index),
+        g: "3a553661-1-" + i0 + ",3a553661-0",
+        h: common_vendor.p({
           number: item.number
         }),
-        j: index
+        i: index
       });
     }),
     e: common_vendor.sr("popup", "3a553661-0"),

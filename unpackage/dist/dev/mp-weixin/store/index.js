@@ -85,6 +85,30 @@ const useAppStore = common_vendor.defineStore("app", {
     },
     SET_ISLOGIN(isLogin) {
       this.isLogin = isLogin;
+    },
+    APPLY_BOOTSTRAP_CONTEXT(context) {
+      if (!context)
+        return;
+      if (context.user) {
+        this.userInfo = context.user;
+        this.isLogin = true;
+      }
+      if (context.family && context.family.familyName) {
+        this.familyName = context.family.familyName;
+      }
+      if (Array.isArray(context.familyMembers) && context.familyMembers.length) {
+        this.familyMembers = context.familyMembers;
+      }
+      const currentMember = this.familyMembers.find((item) => item.id === context.currentMemberId) || this.familyMembers[0];
+      if (currentMember) {
+        this.currentMember = currentMember;
+      }
+      if (Array.isArray(context.selectedDiningMemberIds) && context.selectedDiningMemberIds.length) {
+        this.selectedDiningMemberIds = context.selectedDiningMemberIds;
+      } else if (this.currentMember) {
+        this.selectedDiningMemberIds = [this.currentMember.id];
+      }
+      syncProfile(this);
     }
   }
 });

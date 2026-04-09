@@ -120,11 +120,6 @@
 }
 .content .list .item .right .price-and-actions.data-v-3a553661 {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
-}
-.content .list .item .right .price-and-actions .price.data-v-3a553661 {
-  color: #264436;
-  font-weight: 600;
-  padding-right: 20rpx;
 }

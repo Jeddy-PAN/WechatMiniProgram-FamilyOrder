@@ -107,6 +107,15 @@ const _sfc_main = {
       this.cart = [];
       this.syncCart();
     },
+    productSummary(product) {
+      if (product.recipe_text) {
+        return "查看做法";
+      }
+      if (Array.isArray(product.materials) && product.materials.length) {
+        return "可调整";
+      }
+      return "家庭菜谱";
+    },
     pay() {
       if (!this.cart.length) {
         common_vendor.index.showToast({
@@ -139,7 +148,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         a: product.images[0].url,
         b: common_vendor.t(product.name),
         c: common_vendor.t(product.description),
-        d: common_vendor.t(product.price),
+        d: common_vendor.t($options.productSummary(product)),
         e: common_vendor.o(($event) => $options.handleRecommendAction(product), index),
         f: index,
         g: common_vendor.o(($event) => $options.showProductDetailModal(product), index)
@@ -149,16 +158,16 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       text: "暂时没有更多推荐了，去点餐页看看完整菜单吧",
       visible: true
     }),
-    c: common_vendor.o($options.closeProductDetailModal, "56"),
-    d: common_vendor.o($options.handleAddToCartInModal, "5a"),
+    c: common_vendor.o($options.closeProductDetailModal, "b7"),
+    d: common_vendor.o($options.handleAddToCartInModal, "e5"),
     e: common_vendor.p({
       product: $data.product,
       visible: $data.productModalVisible
     }),
-    f: common_vendor.o($options.handleAddToCart, "71"),
-    g: common_vendor.o($options.handleMinusFromCart, "55"),
-    h: common_vendor.o($options.clearCart, "f1"),
-    i: common_vendor.o($options.pay, "d8"),
+    f: common_vendor.o($options.handleAddToCart, "c7"),
+    g: common_vendor.o($options.handleMinusFromCart, "e8"),
+    h: common_vendor.o($options.clearCart, "0f"),
+    i: common_vendor.o($options.pay, "95"),
     j: common_vendor.p({
       cart: $data.cart
     })

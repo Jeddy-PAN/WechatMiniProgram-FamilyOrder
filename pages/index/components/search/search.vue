@@ -44,7 +44,7 @@
 								<image :src="item.images[0].url" class="pro-image" />
 								<view class="pro-name">{{ item.name }}</view>
 							</view>
-							<view class="pro-price">￥{{ item.price }}</view>
+							<view class="pro-price">{{ resultSummary(item) }}</view>
 						</view>
 					</view>
 				</template>
@@ -131,6 +131,15 @@ export default {
 		clear() {
 			this.keyword = ''
 			this.result = []
+		},
+		resultSummary(item) {
+			if (item.recipe_text) {
+				return '查看做法'
+			}
+			if (Array.isArray(item.materials) && item.materials.length) {
+				return '可调整'
+			}
+			return '家庭菜谱'
 		}
 	}
 }

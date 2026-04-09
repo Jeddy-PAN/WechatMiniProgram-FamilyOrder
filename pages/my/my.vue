@@ -127,7 +127,7 @@
 
 <script>
 import { useAppStore } from '@/store'
-import family from '@/common/family.js'
+import { listOrders } from '@/common/cloud-data.js'
 
 export default {
 	data() {
@@ -152,14 +152,14 @@ export default {
 			return this.appStore.orderType
 		},
 		activeOrders() {
-			return this.orders.filter(item => item.status !== 'done').length
+			return this.orders.filter(item => item.status === 'pending').length
 		},
 		allOrders() {
 			return this.orders.length
 		}
 	},
-	onShow() {
-		this.orders = family.getOrders()
+	async onShow() {
+		this.orders = await listOrders()
 	},
 	methods: {
 		goStart() {

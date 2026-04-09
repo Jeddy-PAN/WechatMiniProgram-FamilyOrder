@@ -24,7 +24,6 @@
 									<view class="materials" v-if="item.materials_text">{{ item.materials_text }}</view>
 								</view>
 								<view class="price-and-actions">
-									<view class="price">￥{{ item.price }}</view>
 									<actions :number="item.number" @add="add(item)" @minus="minus(item)"></actions>
 								</view>
 							</view>
@@ -198,14 +197,8 @@ export default {
 
 				.price-and-actions {
 					display: flex;
-					justify-content: space-between;
+					justify-content: flex-end;
 					align-items: center;
-
-					.price {
-						color: #264436;
-						font-weight: 600;
-						padding-right: 20rpx;
-					}
 				}
 			}
 		}

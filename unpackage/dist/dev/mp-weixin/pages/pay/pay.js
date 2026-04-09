@@ -1,11 +1,12 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
 const store_index = require("../../store/index.js");
-const common_family = require("../../common/family.js");
+const common_cloudData = require("../../common/cloud-data.js");
 const _sfc_main = {
   data() {
     return {
-      cart: []
+      cart: [],
+      submitting: false
     };
   },
   computed: {
@@ -26,9 +27,6 @@ const _sfc_main = {
     },
     cartNum() {
       return this.cart.reduce((acc, cur) => acc + cur.number, 0);
-    },
-    cartAmount() {
-      return this.cart.reduce((acc, cur) => acc + cur.number * Number(cur.price), 0).toFixed(2);
     },
     modeText() {
       return this.orderType === "takeout" ? "打包带走，适合晚点吃或顺手带走。" : "在家吃，默认按家庭用餐节奏准备。";
@@ -65,7 +63,7 @@ const _sfc_main = {
         url: "/pages/pay/remark"
       });
     },
-    submitOrder() {
+    async submitOrder() {
       if (!this.cart.length) {
         common_vendor.index.showToast({
           title: "购物车还是空的",
@@ -80,24 +78,43 @@ const _sfc_main = {
         });
         return;
       }
-      const order = common_family.family.createOrder({
-        cart: this.cart,
-        member: this.currentMember,
-        diningMembers: this.selectedDiningMembers,
-        remark: this.remark,
-        diningMode: this.orderType
+      if (this.submitting) {
+        return;
+      }
+      this.submitting = true;
+      common_vendor.index.showLoading({
+        title: "提交中"
       });
-      common_vendor.index.removeStorageSync("cart");
-      this.cart = [];
-      common_vendor.index.showToast({
-        title: "订单已提交",
-        icon: "success"
-      });
-      setTimeout(() => {
-        common_vendor.index.redirectTo({
-          url: `/pages/order/detail?id=${order.id}`
+      try {
+        const order = await common_cloudData.createOrder({
+          cart: this.cart,
+          diningMembers: this.selectedDiningMembers,
+          remark: this.remark,
+          diningMode: this.orderType
         });
-      }, 300);
+        if (!order || !order.id) {
+          throw new Error("订单创建失败");
+        }
+        common_vendor.index.removeStorageSync("cart");
+        this.cart = [];
+        common_vendor.index.showToast({
+          title: "订单已提交",
+          icon: "success"
+        });
+        setTimeout(() => {
+          common_vendor.index.redirectTo({
+            url: `/pages/order/detail?id=${order.id}`
+          });
+        }, 300);
+      } catch (error) {
+        common_vendor.index.showToast({
+          title: error.message || "提交订单失败",
+          icon: "none"
+        });
+      } finally {
+        this.submitting = false;
+        common_vendor.index.hideLoading();
+      }
     }
   }
 };
@@ -116,17 +133,16 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         c: common_vendor.t($options.materialsText(item))
       } : {}, {
         d: common_vendor.t(item.number),
-        e: common_vendor.t(item.price),
-        f: index
+        e: index
       });
     }),
     g: common_vendor.t($options.remark || "写一下口味和特殊要求"),
-    h: common_vendor.o((...args) => $options.goRemark && $options.goRemark(...args), "83"),
+    h: common_vendor.o((...args) => $options.goRemark && $options.goRemark(...args), "32"),
     i: common_vendor.t($options.cartNum),
-    j: common_vendor.t($options.cartAmount),
-    k: common_vendor.t($options.preferencesText),
-    l: common_vendor.t($options.cartAmount),
-    m: common_vendor.o((...args) => $options.submitOrder && $options.submitOrder(...args), "23")
+    j: common_vendor.t($options.preferencesText),
+    k: common_vendor.t($options.cartNum),
+    l: $data.submitting,
+    m: common_vendor.o((...args) => $options.submitOrder && $options.submitOrder(...args), "40")
   };
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-3a7adb9e"]]);

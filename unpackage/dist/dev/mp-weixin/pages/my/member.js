@@ -15,9 +15,9 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     c: common_assets._imports_2$1,
     d: common_assets._imports_3$3,
     e: common_assets._imports_4$3,
-    f: common_assets._imports_5$2,
+    f: common_assets._imports_5$1,
     g: common_assets._imports_6,
-    h: common_assets._imports_4,
+    h: common_assets._imports_7,
     i: $data.agree
   };
 }

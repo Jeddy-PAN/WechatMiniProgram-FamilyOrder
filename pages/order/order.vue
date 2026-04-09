@@ -1,8 +1,15 @@
 <template>
 	<view class="container">
 		<view class="tabbar">
-			<view class="item" :class="{ active: !tabIndex }" @tap="switchTab(0)">待安排</view>
-			<view class="item" :class="{ active: tabIndex }" @tap="switchTab(1)">已完成</view>
+			<view
+				v-for="(tab, index) in tabs"
+				:key="tab.key"
+				class="item"
+				:class="{ active: tabIndex === index }"
+				@tap="switchTab(index)"
+			>
+				{{ tab.label }}
+			</view>
 		</view>
 		<scroll-view scroll-y class="orders-scroll">
 			<view class="wrapper" v-if="currentList.length">
@@ -26,18 +33,49 @@
 								<view>下单时间：{{ order.created_at }}</view>
 								<view>用餐方式：{{ order.pickup_type }}</view>
 							</view>
-							<view class="right">￥{{ order.total_fee }}</view>
+							<view class="right">{{ orderDishSummary(order) }}</view>
 						</view>
 						<view class="action">
-							<button type="default" hover-class="none" @tap="toDetail(order)">查看详情</button>
-							<button type="primary" plain hover-class="none" @tap="reorder(order)">再来一单</button>
+							<button type="default" hover-class="none" @tap.stop="toDetail(order)">查看详情</button>
+							<template v-if="order.status === 'pending'">
+								<button
+									type="default"
+									plain
+									hover-class="none"
+									class="warn-btn"
+									:disabled="isUpdating(order.id)"
+									@tap.stop="changeOrderStatus(order, 'cancelled')"
+								>
+									取消订单
+								</button>
+								<button
+									type="primary"
+									plain
+									hover-class="none"
+									class="primary-btn"
+									:disabled="isUpdating(order.id)"
+									@tap.stop="changeOrderStatus(order, 'done')"
+								>
+									标记完成
+								</button>
+							</template>
+							<button
+								v-else
+								type="primary"
+								plain
+								hover-class="none"
+								class="primary-btn"
+								@tap.stop="reorder(order)"
+							>
+								再来一单
+							</button>
 						</view>
 					</view>
 				</view>
 			</view>
 			<view class="empty" v-else>
 				<image src="/static/images/order/default_img_order.png"></image>
-				<view>{{ tabIndex ? '还没有完成过的订单' : '还没有待处理订单' }}</view>
+				<view>{{ emptyText }}</view>
 				<button type="primary" hover-class="none" @tap="goToOrder">去点餐</button>
 			</view>
 		</scroll-view>
@@ -45,35 +83,87 @@
 </template>
 
 <script>
-import family from '@/common/family.js'
+import { listOrders, updateOrder } from '@/common/cloud-data.js'
+
+const TABS = [
+	{ key: 'all', label: '全部' },
+	{ key: 'pending', label: '待安排' },
+	{ key: 'done', label: '已安排' }
+]
 
 export default {
 	data() {
 		return {
+			tabs: TABS,
 			tabIndex: 0,
-			orders: []
+			orders: [],
+			updatingOrderIds: []
 		}
 	},
 	computed: {
+		currentTabKey() {
+			return this.tabs[this.tabIndex] ? this.tabs[this.tabIndex].key : 'all'
+		},
 		currentList() {
-			return this.tabIndex ? this.doneOrders : this.pendingOrders
+			if (this.currentTabKey === 'pending') {
+				return this.pendingOrders
+			}
+
+			if (this.currentTabKey === 'done') {
+				return this.doneOrders
+			}
+
+			return this.orders
 		},
 		pendingOrders() {
-			return this.orders.filter(item => item.status !== 'done')
+			return this.orders.filter(item => item.status === 'pending')
 		},
 		doneOrders() {
-			return this.orders.filter(item => item.status === 'done')
+			return this.orders.filter(item => item.status === 'done' || item.status === 'cancelled')
+		},
+		emptyText() {
+			if (this.currentTabKey === 'pending') {
+				return '还没有待安排的订单'
+			}
+
+			if (this.currentTabKey === 'done') {
+				return '还没有已安排的订单'
+			}
+
+			return '还没有任何订单记录'
 		}
 	},
-	onShow() {
-		this.orders = family.getOrders()
+	async onShow() {
+		await this.loadOrders()
 	},
 	methods: {
+		confirmAction({ title, content }) {
+			return new Promise(resolve => {
+				uni.showModal({
+					title,
+					content,
+					success: res => resolve(!!res.confirm),
+					fail: () => resolve(false)
+				})
+			})
+		},
+		async loadOrders() {
+			this.orders = await listOrders()
+		},
+		isUpdating(orderId) {
+			return this.updatingOrderIds.includes(orderId)
+		},
 		diningSummary(order) {
 			if (order.dining_summary) {
 				return `${order.dining_count || 1}人用餐：${order.dining_summary}`
 			}
 			return order.member ? order.member.name : '家庭订单'
+		},
+		orderDishSummary(order) {
+			const total = Array.isArray(order.items)
+				? order.items.reduce((sum, item) => sum + Number(item.quantity || 0), 0)
+				: 0
+			return `${total || 0}份菜品`
 		},
 		switchTab(index) {
 			this.tabIndex = index
@@ -89,20 +179,59 @@ export default {
 			})
 		},
 		reorder(order) {
+			if (!order || !Array.isArray(order.items) || !order.items.length) {
+				return
+			}
+
 			const cart = order.items.map(item => ({
 				id: item.product_id,
 				cate_id: item.category_id,
 				name: item.name,
-				price: item.price,
+				price: item.price || '0',
 				number: item.quantity,
 				image: item.image,
 				is_single: !item.materials.length,
 				materials_text: item.materials.map(material => material.name).join(', ')
 			}))
+
 			uni.setStorageSync('cart', cart)
 			uni.switchTab({
 				url: '/pages/index/index'
 			})
+		},
+		async changeOrderStatus(order, action) {
+			const content = action === 'done' ? '确认将这笔订单标记为已完成吗？' : '确认取消这笔订单吗？'
+			const title = action === 'done' ? '标记完成' : '取消订单'
+
+			const confirmed = await this.confirmAction({
+				title,
+				content
+			})
+
+			if (!confirmed) {
+				return
+			}
+
+			this.updatingOrderIds = [...this.updatingOrderIds, order.id]
+
+			try {
+				await updateOrder({
+					orderId: order.id,
+					action
+				})
+				uni.showToast({
+					title: action === 'done' ? '已标记完成' : '订单已取消',
+					icon: 'success'
+				})
+				await this.loadOrders()
+			} catch (error) {
+				uni.showToast({
+					title: error.message || '订单更新失败',
+					icon: 'none'
+				})
+			} finally {
+				this.updatingOrderIds = this.updatingOrderIds.filter(id => id !== order.id)
+			}
 		}
 	}
 }
@@ -132,6 +261,7 @@ page {
 
 	.item {
 		height: 100%;
+		padding: 0 20rpx;
 		font-size: $font-size-lg;
 		color: $text-color-assist;
 		font-weight: 400 !important;
@@ -228,10 +358,24 @@ page {
 		display: flex;
 		justify-content: flex-end;
 		align-items: center;
+		flex-wrap: wrap;
+		gap: 20rpx;
 
 		button {
-			margin-left: 30rpx;
+			margin-left: 0;
 			font-size: $font-size-sm;
+			border-radius: 999rpx !important;
+			padding: 0 28rpx;
+		}
+
+		.warn-btn {
+			color: #b46a55 !important;
+			border-color: rgba(180, 106, 85, 0.35) !important;
+		}
+
+		.primary-btn {
+			color: #7ead83 !important;
+			border-color: rgba(126, 173, 131, 0.35) !important;
 		}
 	}
 }

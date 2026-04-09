@@ -1,7 +1,7 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
 const store_index = require("../../store/index.js");
-const common_family = require("../../common/family.js");
+const common_cloudData = require("../../common/cloud-data.js");
 const common_assets = require("../../common/assets.js");
 const _sfc_main = {
   data() {
@@ -26,14 +26,14 @@ const _sfc_main = {
       return this.appStore.orderType;
     },
     activeOrders() {
-      return this.orders.filter((item) => item.status !== "done").length;
+      return this.orders.filter((item) => item.status === "pending").length;
     },
     allOrders() {
       return this.orders.length;
     }
   },
-  onShow() {
-    this.orders = common_family.family.getOrders();
+  async onShow() {
+    this.orders = await common_cloudData.listOrders();
   },
   methods: {
     goStart() {
@@ -91,7 +91,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   } : {}, {
     j: $options.currentMember && $options.currentMember.avatar ? $options.currentMember.avatar : "/static/images/tabbar/my.png",
     k: common_vendor.t($options.activeOrders),
-    l: common_assets._imports_5$1,
+    l: common_assets._imports_5,
     m: common_vendor.t($options.familyMembers.length),
     n: common_vendor.o((...args) => $options.openFamilyMembers && $options.openFamilyMembers(...args), "fb"),
     o: common_assets._imports_4$1,
@@ -112,7 +112,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     E: common_vendor.o((...args) => $options.goStart && $options.goStart(...args), "cb"),
     F: common_assets._imports_4$3,
     G: common_vendor.o((...args) => $options.goStart && $options.goStart(...args), "40"),
-    H: common_assets._imports_5$2,
+    H: common_assets._imports_5$1,
     I: common_vendor.o((...args) => $options.openFamilyMembers && $options.openFamilyMembers(...args), "8a"),
     J: common_assets._imports_6,
     K: common_vendor.o((...args) => $options.openOrders && $options.openOrders(...args), "a2"),

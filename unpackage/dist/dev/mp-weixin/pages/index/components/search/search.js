@@ -75,6 +75,15 @@ const _sfc_main = {
     clear() {
       this.keyword = "";
       this.result = [];
+    },
+    resultSummary(item) {
+      if (item.recipe_text) {
+        return "查看做法";
+      }
+      if (Array.isArray(item.materials) && item.materials.length) {
+        return "可调整";
+      }
+      return "家庭菜谱";
     }
   }
 };
@@ -123,7 +132,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       return {
         a: item.images[0].url,
         b: common_vendor.t(item.name),
-        c: common_vendor.t(item.price),
+        c: common_vendor.t($options.resultSummary(item)),
         d: index,
         e: common_vendor.o(($event) => $options.handleChoose(item, true), index)
       };

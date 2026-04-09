@@ -59,6 +59,15 @@ const _sfc_main = {
     },
     selectedPrice() {
       return (Number(this.productData.price || 0) + this.selectedExtraPrice).toFixed(2);
+    },
+    modalSummary() {
+      if (this.productData.recipe_text) {
+        return "家庭菜谱";
+      }
+      if (this.selectedMaterials) {
+        return "已选做法";
+      }
+      return "默认做法";
     }
   },
   methods: {
@@ -104,7 +113,7 @@ if (!Math) {
   _easycom_modal();
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
-  return {
+  return common_vendor.e({
     a: common_assets._imports_0$11,
     b: common_assets._imports_1$6,
     c: common_vendor.o(($event) => _ctx.$emit("cancel"), "e1"),
@@ -124,7 +133,11 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       };
     }),
     g: common_vendor.t($data.productData.description),
-    h: common_vendor.f($data.productData.materials, (material, index, i0) => {
+    h: $data.productData.recipe_text
+  }, $data.productData.recipe_text ? {
+    i: common_vendor.t($data.productData.recipe_text)
+  } : {}, {
+    j: common_vendor.f($data.productData.materials, (material, index, i0) => {
       return {
         a: common_vendor.t(material.group_name),
         b: common_vendor.f(material.values, (value, key, i1) => {
@@ -138,24 +151,24 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         c: index
       };
     }),
-    i: common_vendor.t($options.selectedPrice),
-    j: common_vendor.t($options.selectedMaterials),
-    k: $options.selectedMaterials,
-    l: common_vendor.o($options.add, "12"),
-    m: common_vendor.o($options.minus, "d0"),
-    n: common_vendor.p({
+    k: common_vendor.t($options.modalSummary),
+    l: common_vendor.t($options.selectedMaterials),
+    m: $options.selectedMaterials,
+    n: common_vendor.o($options.add, "ec"),
+    o: common_vendor.o($options.minus, "92"),
+    p: common_vendor.p({
       number: $data.productData.number
     }),
-    o: common_vendor.o((...args) => $options.addToCart && $options.addToCart(...args), "35"),
-    p: !$data.productData.is_single ? "250rpx" : "200rpx",
-    q: common_vendor.p({
+    q: common_vendor.o((...args) => $options.addToCart && $options.addToCart(...args), "42"),
+    r: !$data.productData.is_single ? "250rpx" : "200rpx",
+    s: common_vendor.p({
       show: $props.visible,
       custom: true,
       padding: "0",
       width: "90%",
       radius: "18rpx"
     })
-  };
+  });
 }
 const Component = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-306a5518"]]);
 wx.createComponent(Component);

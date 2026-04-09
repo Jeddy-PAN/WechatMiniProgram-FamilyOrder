@@ -25,7 +25,6 @@
 					</view>
 					<view class="item-meta">
 						<view class="item-count">x{{ item.number }}</view>
-						<view class="item-price">￥{{ item.price }}</view>
 					</view>
 				</view>
 			</view>
@@ -34,8 +33,7 @@
 				<view class="remark-value">{{ remark || '写一下口味和特殊要求' }}</view>
 			</view>
 			<view class="subtotal-row">
-				<text class="font-size-sm">共 {{ cartNum }} 份菜品，小计</text>
-				<text class="font-size-lg font-weight-bold">￥{{ cartAmount }}</text>
+				<text class="font-size-sm">共 {{ cartNum }} 份菜品，准备提交到家庭菜单</text>
 			</view>
 		</view>
 		<view class="summary-card reminder-card">
@@ -44,21 +42,22 @@
 		</view>
 		<view class="footer">
 			<view class="mr-30">
-				合计：<text class="font-size-lg font-weight-bold">￥{{ cartAmount }}</text>
+				共 <text class="font-size-lg font-weight-bold">{{ cartNum }}</text> 份
 			</view>
-			<button type="primary" @tap="submitOrder">提交订单</button>
+			<button type="primary" :loading="submitting" @tap="submitOrder">提交订单</button>
 		</view>
 	</view>
 </template>
 
 <script>
 import { useAppStore } from '@/store'
-import family from '@/common/family.js'
+import { createOrder } from '@/common/cloud-data.js'
 
 export default {
 	data() {
 		return {
-			cart: []
+			cart: [],
+			submitting: false
 		}
 	},
 	computed: {
@@ -79,9 +78,6 @@ export default {
 		},
 		cartNum() {
 			return this.cart.reduce((acc, cur) => acc + cur.number, 0)
-		},
-		cartAmount() {
-			return this.cart.reduce((acc, cur) => acc + cur.number * Number(cur.price), 0).toFixed(2)
 		},
 		modeText() {
 			return this.orderType === 'takeout' ? '打包带走，适合晚点吃或顺手带走。' : '在家吃，默认按家庭用餐节奏准备。'
@@ -118,7 +114,7 @@ export default {
 				url: '/pages/pay/remark'
 			})
 		},
-		submitOrder() {
+		async submitOrder() {
 			if (!this.cart.length) {
 				uni.showToast({
 					title: '购物车还是空的',
@@ -135,25 +131,47 @@ export default {
 				return
 			}
 
-			const order = family.createOrder({
-				cart: this.cart,
-				member: this.currentMember,
-				diningMembers: this.selectedDiningMembers,
-				remark: this.remark,
-				diningMode: this.orderType
+			if (this.submitting) {
+				return
+			}
+
+			this.submitting = true
+			uni.showLoading({
+				title: '提交中'
 			})
 
-			uni.removeStorageSync('cart')
-			this.cart = []
-			uni.showToast({
-				title: '订单已提交',
-				icon: 'success'
-			})
-			setTimeout(() => {
-				uni.redirectTo({
-					url: `/pages/order/detail?id=${order.id}`
+			try {
+				const order = await createOrder({
+					cart: this.cart,
+					diningMembers: this.selectedDiningMembers,
+					remark: this.remark,
+					diningMode: this.orderType
 				})
-			}, 300)
+
+				if (!order || !order.id) {
+					throw new Error('订单创建失败')
+				}
+
+				uni.removeStorageSync('cart')
+				this.cart = []
+				uni.showToast({
+					title: '订单已提交',
+					icon: 'success'
+				})
+				setTimeout(() => {
+					uni.redirectTo({
+						url: `/pages/order/detail?id=${order.id}`
+					})
+				}, 300)
+			} catch (error) {
+				uni.showToast({
+					title: error.message || '提交订单失败',
+					icon: 'none'
+				})
+			} finally {
+				this.submitting = false
+				uni.hideLoading()
+			}
 		}
 	}
 }
@@ -288,17 +306,9 @@ export default {
 }
 
 .item-count {
-	min-width: 70rpx;
+	min-width: 90rpx;
 	text-align: right;
 	color: #7b9180;
-	margin-right: 20rpx;
-}
-
-.item-price {
-	min-width: 110rpx;
-	text-align: right;
-	font-weight: 700;
-	color: $text-color-base;
 }
 
 .remark-row {

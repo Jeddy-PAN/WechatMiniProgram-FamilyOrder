@@ -88,17 +88,27 @@
   box-shadow: 0 0 10rpx 0 rgba(51, 51, 51, 0.1);
   margin-bottom: 30rpx;
 }
-.order-invoice.data-v-6b23c96c {
-  padding: 30rpx 40rpx;
-  border-radius: 30rpx;
-  box-shadow: 0 0 10rpx 0 rgba(51, 51, 51, 0.1);
-  margin-bottom: 60rpx;
-  background-color: #f6f6f6;
+.order-actions.data-v-6b23c96c {
+  display: flex;
+  gap: 20rpx;
+  padding-bottom: 60rpx;
 }
-.jump-icon.data-v-6b23c96c {
-  width: 24rpx;
-  height: 48rpx;
-  margin-left: 20rpx;
+.order-actions .action-btn.data-v-6b23c96c {
+  flex: 1;
+  height: 84rpx;
+  line-height: 84rpx;
+  border-radius: 999rpx !important;
+  font-size: 26rpx;
+}
+.order-actions .warn-btn.data-v-6b23c96c {
+  color: #b46a55 !important;
+  border-color: rgba(180, 106, 85, 0.35) !important;
+  background-color: #fff !important;
+}
+.order-actions .primary-btn.data-v-6b23c96c {
+  color: #7ead83 !important;
+  border-color: rgba(126, 173, 131, 0.35) !important;
+  background-color: #fff !important;
 }
 .empty.data-v-6b23c96c {
   flex: 1;
