@@ -90,6 +90,16 @@ exports.main = async (event = {}) => {
 		}
 	}
 
+	if (action === 'deleted') {
+		await db.collection('orders').doc(orderId).remove()
+
+		return {
+			orderId,
+			status: 'deleted',
+			removed: true
+		}
+	}
+
 	const nextStatus = action
 	const now = createTimestamp()
 

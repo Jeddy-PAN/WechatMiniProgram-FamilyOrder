@@ -74,7 +74,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     l: common_vendor.o((...args) => $options.chooseLocation && $options.chooseLocation(...args), "04"),
     m: $data.form.address,
     n: common_vendor.o(($event) => $data.form.address = $event.detail.value, "c4"),
-    o: common_assets._imports_0$7,
+    o: common_assets._imports_0$8,
     p: common_vendor.p({
       padding: "30rpx"
     }),

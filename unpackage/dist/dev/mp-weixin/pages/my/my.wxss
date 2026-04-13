@@ -182,10 +182,12 @@
   font-family: "Avenir Next", "Helvetica Neue", Arial, sans-serif;
   margin-bottom: 10rpx;
   font-size: 32rpx;
+  text-align: center;
 }
 .member-card .row .grid .title.data-v-2f1ef635 {
   font-size: 24rpx;
   color: #666;
+  text-align: center;
 }
 .task-center.data-v-2f1ef635 {
   margin: 40rpx 0;
@@ -238,6 +240,14 @@
 }
 .open-gift .header .subtitle.data-v-2f1ef635 {
   font-size: 26rpx;
+  color: transparent;
+  position: relative;
+}
+.open-gift .header .subtitle.data-v-2f1ef635::after {
+  content: "菜品管理";
+  position: absolute;
+  right: 0;
+  top: 0;
   color: #666;
 }
 .open-gift .row.data-v-2f1ef635 {

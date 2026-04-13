@@ -141,6 +141,9 @@
   height: 150rpx;
   padding: 0 30rpx;
 }
+.invite-footer.data-v-3b8a8cc4 {
+  gap: 0;
+}
 .footer-btn.data-v-3b8a8cc4 {
   flex: 1;
   height: 84rpx;

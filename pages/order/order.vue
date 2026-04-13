@@ -1,5 +1,9 @@
 <template>
 	<view class="container">
+		<view class="page-head">
+			<view class="page-title">订单</view>
+			<view class="page-subtitle">查看待安排与已安排订单</view>
+		</view>
 		<view class="tabbar">
 			<view
 				v-for="(tab, index) in tabs"
@@ -14,10 +18,15 @@
 		<scroll-view scroll-y class="orders-scroll">
 			<view class="wrapper" v-if="currentList.length">
 				<view class="order-list">
-					<view class="order" v-for="order in currentList" :key="order.id">
+					<view
+						class="order"
+						:class="{ cancelled: order.status === 'cancelled' }"
+						v-for="order in currentList"
+						:key="order.id"
+					>
 						<view class="header" @tap="toDetail(order)">
 							<view class="flex-fill font-size-medium">{{ diningSummary(order) }}</view>
-							<view class="status">
+							<view class="status" :class="statusClass(order.status)">
 								<view>{{ order.statusText }}</view>
 								<image src="/static/images/common/black_arrow_right.png"></image>
 							</view>
@@ -88,7 +97,7 @@ import { listOrders, updateOrder } from '@/common/cloud-data.js'
 const TABS = [
 	{ key: 'all', label: '全部' },
 	{ key: 'pending', label: '待安排' },
-	{ key: 'done', label: '已安排' }
+	{ key: 'arranged', label: '已安排' }
 ]
 
 export default {
@@ -109,8 +118,8 @@ export default {
 				return this.pendingOrders
 			}
 
-			if (this.currentTabKey === 'done') {
-				return this.doneOrders
+			if (this.currentTabKey === 'arranged') {
+				return this.arrangedOrders
 			}
 
 			return this.orders
@@ -118,7 +127,7 @@ export default {
 		pendingOrders() {
 			return this.orders.filter(item => item.status === 'pending')
 		},
-		doneOrders() {
+		arrangedOrders() {
 			return this.orders.filter(item => item.status === 'done' || item.status === 'cancelled')
 		},
 		emptyText() {
@@ -126,7 +135,7 @@ export default {
 				return '还没有待安排的订单'
 			}
 
-			if (this.currentTabKey === 'done') {
+			if (this.currentTabKey === 'arranged') {
 				return '还没有已安排的订单'
 			}
 
@@ -146,6 +155,17 @@ export default {
 					fail: () => resolve(false)
 				})
 			})
+		},
+		statusClass(status) {
+			if (status === 'cancelled') {
+				return 'cancelled'
+			}
+
+			if (status === 'done') {
+				return 'done'
+			}
+
+			return 'pending'
 		},
 		async loadOrders() {
 			this.orders = await listOrders()
@@ -202,7 +222,6 @@ export default {
 		async changeOrderStatus(order, action) {
 			const content = action === 'done' ? '确认将这笔订单标记为已完成吗？' : '确认取消这笔订单吗？'
 			const title = action === 'done' ? '标记完成' : '取消订单'
-
 			const confirmed = await this.confirmAction({
 				title,
 				content
@@ -247,6 +266,24 @@ page {
 	padding-top: calc(var(--status-bar-height) + 18rpx);
 	display: flex;
 	flex-direction: column;
+}
+
+.page-head {
+	padding: 0 24rpx 18rpx;
+
+	.page-title {
+		font-size: 44rpx;
+		font-weight: 700;
+		color: $text-color-base;
+		line-height: 1.2;
+	}
+
+	.page-subtitle {
+		margin-top: 10rpx;
+		font-size: 24rpx;
+		color: $text-color-assist;
+		line-height: 1.5;
+	}
 }
 
 .tabbar {
@@ -298,6 +335,12 @@ page {
 	padding: 30rpx 40rpx;
 	margin: 0 20rpx 18rpx;
 
+	&.cancelled {
+		background: linear-gradient(180deg, #ffffff 0%, #f7f7f7 100%);
+		border-color: rgba(179, 179, 179, 0.5);
+		box-shadow: 0 10rpx 18rpx rgba(153, 153, 153, 0.08);
+	}
+
 	.header {
 		display: flex;
 		justify-content: space-between;
@@ -309,6 +352,18 @@ page {
 		color: $text-color-grey;
 		display: flex;
 		align-items: center;
+
+		&.pending {
+			color: #6f8b72;
+		}
+
+		&.done {
+			color: #4e7a56;
+		}
+
+		&.cancelled {
+			color: #9b8f8b;
+		}
 
 		image {
 			width: 30rpx;

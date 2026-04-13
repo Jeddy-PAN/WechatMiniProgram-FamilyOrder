@@ -52,13 +52,13 @@ const _sfc_main = {
       });
     },
     openOrders() {
-      common_vendor.index.switchTab({
-        url: "/pages/order/order"
+      common_vendor.index.navigateTo({
+        url: "/pages/my/order-manage"
       });
     },
     openRecommend() {
-      common_vendor.index.switchTab({
-        url: "/pages/mart/mart"
+      common_vendor.index.navigateTo({
+        url: "/pages/my/menu-manage"
       });
     }
   }
@@ -77,9 +77,9 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   }, $options.currentMember && $options.currentMember.avatar ? {
     b: $options.currentMember.avatar
   } : {
-    c: common_vendor.t($options.currentMember ? $options.currentMember.name.slice(0, 1) : "家")
+    c: common_vendor.t($options.currentMember ? $options.currentMember.name.slice(0, 1) : "我")
   }, {
-    d: common_vendor.t($options.currentMember ? $options.currentMember.name : "未设置成员"),
+    d: common_vendor.t($options.currentMember ? $options.currentMember.name : "微信用户"),
     e: $options.currentMember
   }, $options.currentMember ? {
     f: common_vendor.t($options.currentMember.role)
@@ -93,47 +93,48 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     k: common_vendor.t($options.activeOrders),
     l: common_assets._imports_5,
     m: common_vendor.t($options.familyMembers.length),
-    n: common_vendor.o((...args) => $options.openFamilyMembers && $options.openFamilyMembers(...args), "fb"),
+    n: common_vendor.o((...args) => $options.openFamilyMembers && $options.openFamilyMembers(...args), "91"),
     o: common_assets._imports_4$1,
-    p: common_vendor.t($options.orderType === "takeout" ? "带走" : "在家"),
+    p: common_vendor.t($options.orderType === "takeout" ? "打包带走" : "在家吃"),
     q: common_assets._imports_3$1,
     r: common_vendor.t($options.activeOrders),
     s: common_assets._imports_3$2,
     t: common_vendor.t($options.allOrders),
-    v: common_vendor.o((...args) => $options.openOrders && $options.openOrders(...args), "85"),
+    v: common_vendor.o((...args) => $options.openOrders && $options.openOrders(...args), "d6"),
     w: common_assets._imports_4$2,
-    x: common_vendor.o((...args) => $options.goStart && $options.goStart(...args), "1f"),
-    y: common_vendor.o((...args) => $options.openRecommend && $options.openRecommend(...args), "79"),
+    x: common_vendor.o((...args) => $options.goStart && $options.goStart(...args), "ce"),
+    y: common_vendor.o((...args) => $options.openRecommend && $options.openRecommend(...args), "45"),
     z: common_assets._imports_1$1,
-    A: common_vendor.o((...args) => $options.goStart && $options.goStart(...args), "70"),
+    A: common_vendor.o((...args) => $options.goStart && $options.goStart(...args), "4a"),
     B: common_assets._imports_2$1,
-    C: common_vendor.o((...args) => $options.goStart && $options.goStart(...args), "46"),
+    C: common_vendor.o((...args) => $options.goStart && $options.goStart(...args), "8c"),
     D: common_assets._imports_3$3,
-    E: common_vendor.o((...args) => $options.goStart && $options.goStart(...args), "cb"),
+    E: common_vendor.o((...args) => $options.goStart && $options.goStart(...args), "67"),
     F: common_assets._imports_4$3,
-    G: common_vendor.o((...args) => $options.goStart && $options.goStart(...args), "40"),
+    G: common_vendor.o((...args) => $options.goStart && $options.goStart(...args), "1d"),
     H: common_assets._imports_5$1,
-    I: common_vendor.o((...args) => $options.openFamilyMembers && $options.openFamilyMembers(...args), "8a"),
+    I: common_vendor.o((...args) => $options.openFamilyMembers && $options.openFamilyMembers(...args), "a9"),
     J: common_assets._imports_6,
-    K: common_vendor.o((...args) => $options.openOrders && $options.openOrders(...args), "a2"),
-    L: common_vendor.t($options.currentMember ? $options.currentMember.name : "未设置"),
-    M: common_vendor.o($options.openInfo, "0d"),
+    K: common_vendor.o((...args) => $options.openOrders && $options.openOrders(...args), "06"),
+    L: common_vendor.t($options.currentMember ? $options.currentMember.name : "微信用户"),
+    M: common_vendor.o($options.openInfo, "b2"),
     N: common_vendor.p({
       hover: true,
       arrow: true
     }),
-    O: common_vendor.o($options.openFamilyMembers, "33"),
+    O: common_vendor.o($options.openFamilyMembers, "af"),
     P: common_vendor.p({
       hover: true,
       arrow: true
     }),
-    Q: common_vendor.o($options.openOrders, "50"),
+    Q: common_vendor.o($options.openOrders, "3f"),
     R: common_vendor.p({
       hover: true,
       arrow: true
-    }),
-    S: common_vendor.o($options.openRecommend, "42"),
-    T: common_vendor.p({
+    })
+  }, {}, {
+    U: common_vendor.o($options.openRecommend, "13"),
+    V: common_vendor.p({
       hover: true,
       arrow: true,
       last: true

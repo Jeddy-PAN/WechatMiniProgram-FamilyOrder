@@ -36,7 +36,7 @@ if (!Math) {
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return {
-    a: common_assets._imports_0$5,
+    a: common_assets._imports_0$6,
     b: common_vendor.o((...args) => $options.integralScores && $options.integralScores(...args), "fa"),
     c: common_vendor.f($data.periodTasks, (task, index, i0) => {
       return common_vendor.e({

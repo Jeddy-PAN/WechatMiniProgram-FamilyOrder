@@ -53,7 +53,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         d: common_vendor.o(($event) => $options.handleTabChange(index), index)
       };
     }),
-    b: common_assets._imports_0$2,
+    b: common_assets._imports_0$3,
     c: common_vendor.f($data.giftCards, (category, index, i0) => {
       return {
         a: common_vendor.t(category.name),
@@ -67,7 +67,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         c: index
       };
     }),
-    d: common_assets._imports_0$7,
+    d: common_assets._imports_0$8,
     e: common_vendor.o((...args) => $options.handleSwiperItemChange && $options.handleSwiperItemChange(...args), "26"),
     f: $data.currentTab2Index == 0 ? 1 : "",
     g: common_vendor.o(($event) => $options.handleTab2Change(0), "72"),

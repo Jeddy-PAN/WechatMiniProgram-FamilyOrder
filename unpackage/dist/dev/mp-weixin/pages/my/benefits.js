@@ -49,7 +49,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return {
     a: common_vendor.t($options.userInfo.nickName),
     b: common_vendor.o((...args) => $options.member && $options.member(...args), "3a"),
-    c: common_assets._imports_0$10,
+    c: common_assets._imports_0$11,
     d: 60 / 299 * 100,
     e: common_vendor.f($data.benefits, (item, index, i0) => {
       return {

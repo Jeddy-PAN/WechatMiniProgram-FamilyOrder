@@ -1,0 +1,290 @@
+/**
+ * 这里是app内置的常用样式变量
+ *
+ * app 官方扩展插件及插件市场（https://ext.dcloud.net.cn）上很多三方插件均使用了这些样式变量
+ * 如果你是插件开发者，建议你使用scss预处理，并在插件代码中直接使用这些变量（无需 import 这个文件），方便用户通过搭积木的方式开发整体风格一致的App
+ *
+ */
+/**
+ * 如果你是App开发者（插件使用者），你可以通过修改这些变量来定制自己的插件主题，实现自定义主题功能
+ *
+ * 如果你的项目同样使用了scss预处理，你也可以直接在你的 scss 代码中使用如下变量，同时无需 import 这个文件
+ */
+/* 颜色变量 */
+/* 行为相关颜色 */
+/* 文字基本颜色 */
+/* 背景颜色 */
+/* 边框颜色 */
+/* 尺寸变量 */
+/* 文字尺寸 */
+/* 图片尺寸 */
+/* Border Radius */
+/* 水平间距 */
+/* 垂直间距 */
+/* 透明度 */
+/* 文章场景相关 */
+/* legacy uni-ui variable aliases for old components */
+.container.data-v-07973b2e {
+  min-height: 100vh;
+  padding: 28rpx 24rpx 150rpx;
+  background: #f8fcf7;
+}
+.page-header.data-v-07973b2e {
+  padding: 14rpx 6rpx 22rpx;
+}
+.page-header .title.data-v-07973b2e {
+  font-size: 44rpx;
+  font-weight: 700;
+  color: #264436;
+}
+.page-header .subtitle.data-v-07973b2e {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: #6f8b72;
+}
+.section-card.data-v-07973b2e {
+  background: linear-gradient(180deg, #ffffff 0%, #f8fcf7 100%);
+  border: 1rpx solid #e4eee3;
+  border-radius: 28rpx;
+  padding: 0 24rpx 24rpx;
+  margin-bottom: 24rpx;
+  box-shadow: 0 12rpx 28rpx rgba(126, 173, 131, 0.08);
+}
+.section-title.data-v-07973b2e {
+  padding: 28rpx 0 12rpx;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #264436;
+}
+.section-head.data-v-07973b2e {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.form-row.data-v-07973b2e,
+.group-row.data-v-07973b2e {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 20rpx;
+}
+.switch-row.data-v-07973b2e {
+  justify-content: space-between;
+}
+.label.data-v-07973b2e,
+.group-label.data-v-07973b2e {
+  width: 148rpx;
+  flex-shrink: 0;
+  color: #345c40;
+  font-size: 26rpx;
+}
+.picker-value.data-v-07973b2e,
+.text-input.data-v-07973b2e {
+  flex: 1;
+}
+.picker-text.data-v-07973b2e,
+.text-input.data-v-07973b2e {
+  min-height: 72rpx;
+  display: flex;
+  align-items: center;
+  font-size: 26rpx;
+  color: #264436;
+}
+.image-card.data-v-07973b2e {
+  display: flex;
+  align-items: center;
+  padding: 8rpx 0 18rpx;
+}
+.cover-image.data-v-07973b2e {
+  width: 168rpx;
+  height: 168rpx;
+  border-radius: 24rpx;
+  background: #eef4ee;
+  flex-shrink: 0;
+}
+.image-copy.data-v-07973b2e {
+  margin-left: 24rpx;
+}
+.image-title.data-v-07973b2e {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #264436;
+}
+.image-desc.data-v-07973b2e {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: #6f8b72;
+}
+.button-row.data-v-07973b2e {
+  display: flex;
+  gap: 16rpx;
+}
+.secondary-btn.data-v-07973b2e,
+.add-small-btn.data-v-07973b2e,
+.add-link-btn.data-v-07973b2e,
+.add-option-btn.data-v-07973b2e {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 22rpx !important;
+  font-size: 26rpx !important;
+}
+.secondary-btn.data-v-07973b2e::after,
+.add-small-btn.data-v-07973b2e::after,
+.add-link-btn.data-v-07973b2e::after,
+.add-option-btn.data-v-07973b2e::after {
+  border: 0 !important;
+}
+.secondary-btn.data-v-07973b2e,
+.add-option-btn.data-v-07973b2e {
+  flex: 1;
+  height: 78rpx;
+  line-height: 78rpx;
+  background: #edf6ed !important;
+  color: #345c40 !important;
+}
+.textarea.data-v-07973b2e {
+  width: 100%;
+  min-height: 260rpx;
+  background: #f5f8f5;
+  border-radius: 22rpx;
+  padding: 24rpx;
+  box-sizing: border-box;
+  font-size: 26rpx;
+  line-height: 1.7;
+  color: #264436;
+}
+.tag-editor.data-v-07973b2e {
+  display: flex;
+  gap: 16rpx;
+  align-items: center;
+}
+.add-small-btn.data-v-07973b2e {
+  width: 156rpx;
+  height: 76rpx;
+  line-height: 76rpx;
+  background: #345c40 !important;
+  color: #ffffff !important;
+  flex-shrink: 0;
+}
+.tag-list.data-v-07973b2e {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+  margin-top: 20rpx;
+}
+.tag-chip.data-v-07973b2e {
+  display: inline-flex;
+  align-items: center;
+  padding: 12rpx 18rpx;
+  border-radius: 999rpx;
+  background: #edf6ed;
+  color: #345c40;
+  font-size: 24rpx;
+}
+.tag-remove.data-v-07973b2e {
+  margin-left: 12rpx;
+  font-size: 28rpx;
+  line-height: 1;
+}
+.hint-text.data-v-07973b2e {
+  padding: 10rpx 0 6rpx;
+  font-size: 24rpx;
+  line-height: 1.7;
+  color: #6f8b72;
+}
+.add-link-btn.data-v-07973b2e {
+  height: 60rpx;
+  padding: 0 22rpx;
+  line-height: 60rpx;
+  background: #edf6ed !important;
+  color: #345c40 !important;
+  font-size: 24rpx !important;
+}
+.group-card.data-v-07973b2e {
+  margin-top: 18rpx;
+  padding: 24rpx;
+  border-radius: 24rpx;
+  background: #f6faf6;
+  border: 1rpx solid #e4eee3;
+}
+.group-head.data-v-07973b2e {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18rpx;
+}
+.group-title.data-v-07973b2e {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #264436;
+}
+.group-delete.data-v-07973b2e,
+.delete-flag.data-v-07973b2e {
+  color: #b46a55;
+  font-size: 24rpx;
+}
+.group-row.data-v-07973b2e {
+  margin-bottom: 18rpx;
+}
+.option-list.data-v-07973b2e {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+.option-item.data-v-07973b2e {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+.option-input.data-v-07973b2e {
+  min-height: 68rpx;
+  background: #ffffff;
+  padding: 0 20rpx;
+  border-radius: 18rpx;
+}
+.option-actions.data-v-07973b2e {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  flex-shrink: 0;
+}
+.default-flag.data-v-07973b2e,
+.delete-flag.data-v-07973b2e {
+  padding: 10rpx 16rpx;
+  border-radius: 16rpx;
+  background: #edf6ed;
+  color: #4c6d55;
+  font-size: 22rpx;
+}
+.default-flag.active.data-v-07973b2e {
+  background: linear-gradient(135deg, #7ead83 0%, #94bf97 100%);
+  color: #ffffff;
+}
+.add-option-btn.data-v-07973b2e {
+  margin-top: 18rpx;
+}
+.footer.data-v-07973b2e {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 20rpx 24rpx 28rpx;
+  background: rgba(248, 252, 247, 0.96);
+  -webkit-backdrop-filter: blur(10rpx);
+          backdrop-filter: blur(10rpx);
+}
+.save-btn.data-v-07973b2e {
+  height: 86rpx;
+  line-height: 86rpx;
+  border-radius: 999rpx !important;
+  background: linear-gradient(135deg, #7ead83 0%, #94bf97 100%) !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  font-size: 30rpx !important;
+  box-shadow: 0 14rpx 28rpx rgba(126, 173, 131, 0.2);
+}
+.save-btn.data-v-07973b2e::after {
+  border: 0 !important;
+}

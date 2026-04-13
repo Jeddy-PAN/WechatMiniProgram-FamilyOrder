@@ -1,5 +1,5 @@
 {
-  "navigationBarTitleText": "添加成员",
+  "navigationBarTitleText": "新增成员",
   "usingComponents": {
     "list-cell": "../../components/list-cell/list-cell"
   }

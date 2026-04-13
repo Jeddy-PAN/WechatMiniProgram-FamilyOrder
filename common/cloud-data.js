@@ -8,6 +8,9 @@ const ORDER_STATUS_TEXT = {
 	deleted: '\u5df2\u5220\u9664'
 }
 
+const DEFAULT_MENU_PRODUCT_IMAGE = '/static/images/home/home_pic_meal1.jpg'
+const DEFAULT_MENU_CATEGORY_IMAGE = '/static/images/home/home_icon_waimai1.png'
+
 function formatDateTime(value) {
 	if (!value) {
 		return ''
@@ -45,7 +48,7 @@ async function resolveCloudFileUrl(fileId, fallback = '') {
 			? fileList[0].tempFileURL
 			: fileId
 	} catch (error) {
-		return fileId
+		return fallback || fileId
 	}
 }
 
@@ -108,28 +111,263 @@ async function resolveUserAvatar(user = {}) {
 	}
 }
 
-function getProductImages(product) {
-	const imageList = Array.isArray(product.imageList) ? product.imageList : []
-	if (imageList.length) {
-		return imageList.map((item, index) => ({
-			id: `${product._id}-image-${index + 1}`,
-			url: item.url
-		}))
-	}
-
-	if (product.coverUrl) {
-		return [
-			{
-				id: `${product._id}-cover`,
-				url: product.coverUrl
-			}
-		]
-	}
-
-	return []
+function sortByNumber(a, b) {
+	return (a.sort || 0) - (b.sort || 0)
 }
 
-function normalizeProduct(product) {
+function trimString(value) {
+	return typeof value === 'string' ? value.trim() : ''
+}
+
+async function resolveMediaUrl({ fileId = '', url = '', fallback = '' } = {}) {
+	if (fileId) {
+		return resolveCloudFileUrl(fileId, url || fallback)
+	}
+
+	if (isCloudFileId(url)) {
+		return resolveCloudFileUrl(url, fallback)
+	}
+
+	return url || fallback
+}
+
+async function getProductImages(product = {}) {
+	const imageList = Array.isArray(product.imageList)
+		? [...product.imageList].sort(sortByNumber)
+		: []
+	const firstImage = imageList.find(item => item && (item.fileId || item.url)) || {}
+	const url = await resolveMediaUrl({
+		fileId: product.coverFileId || firstImage.fileId || '',
+		url: product.coverUrl || firstImage.url || '',
+		fallback: DEFAULT_MENU_PRODUCT_IMAGE
+	})
+
+	return [
+		{
+			id: `${product._id}-cover`,
+			url: url || DEFAULT_MENU_PRODUCT_IMAGE
+		}
+	]
+}
+
+function normalizeProductOptions(product = {}) {
+	const optionGroups = Array.isArray(product.optionGroups) ? [...product.optionGroups].sort(sortByNumber) : []
+
+	return optionGroups.map((group, groupIndex) => {
+		const values = Array.isArray(group.items)
+			? [...group.items]
+				.sort(sortByNumber)
+				.map((item, itemIndex) => ({
+					id: item.itemId || `${product._id}-option-${groupIndex + 1}-${itemIndex + 1}`,
+					name: item.name || '',
+					price: '0',
+					is_selected: !!item.isDefault,
+					sort: item.sort || 0
+				}))
+			: []
+		const multiple = !!group.multiple
+		const required = !!group.required
+		const maxSelect = multiple
+			? Math.max(1, Number(group.maxSelect) || values.length || 1)
+			: 1
+		const selectedValues = values.filter(item => item.is_selected)
+
+		if (!multiple) {
+			if (selectedValues.length > 1) {
+				values.forEach((item, index) => {
+					item.is_selected = index === values.findIndex(value => value.is_selected)
+				})
+			}
+
+			if (required && !values.some(item => item.is_selected) && values.length) {
+				values[0].is_selected = true
+			}
+		} else if (selectedValues.length > maxSelect) {
+			let selectedCount = 0
+			values.forEach(item => {
+				if (!item.is_selected) {
+					return
+				}
+
+				selectedCount += 1
+				if (selectedCount > maxSelect) {
+					item.is_selected = false
+				}
+			})
+		}
+
+		return {
+			group_id: group.groupId || `${product._id}-group-${groupIndex + 1}`,
+			group_name: group.groupName || `\u89c4\u683c${groupIndex + 1}`,
+			multiple,
+			required,
+			max_select: maxSelect,
+			values
+		}
+	})
+}
+
+async function resolveCategoryImage(category = {}) {
+	return resolveMediaUrl({
+		fileId: category.iconFileId || '',
+		url: category.iconUrl || '',
+		fallback: DEFAULT_MENU_CATEGORY_IMAGE
+	})
+}
+
+function normalizeMenuTags(tags = []) {
+	if (!Array.isArray(tags)) {
+		return []
+	}
+
+	return tags
+		.map(tag => {
+			if (typeof tag === 'string') {
+				return {
+					name: trimString(tag),
+					color: '#8BB58F'
+				}
+			}
+
+			return {
+				name: trimString(tag && tag.name),
+				color: trimString(tag && tag.color) || '#8BB58F'
+			}
+		})
+		.filter(tag => tag.name)
+}
+
+function normalizeEditableOptionGroups(optionGroups = []) {
+	if (!Array.isArray(optionGroups)) {
+		return []
+	}
+
+	return optionGroups
+		.map((group, groupIndex) => {
+			const items = Array.isArray(group.items)
+				? group.items
+				: Array.isArray(group.values)
+					? group.values
+					: []
+			const multiple = !!group.multiple
+			const normalizedItems = items
+				.map((item, itemIndex) => ({
+					itemId: trimString(item.itemId || item.id) || `item_${Date.now()}_${groupIndex + 1}_${itemIndex + 1}`,
+					name: trimString(item.name),
+					isDefault: !!(item.isDefault || item.is_selected),
+					sort: Number(item.sort) || itemIndex + 1
+				}))
+				.filter(item => item.name)
+				.sort(sortByNumber)
+			const maxSelect = multiple
+				? Math.max(1, Number(group.maxSelect || group.max_select) || normalizedItems.length || 1)
+				: 1
+			let defaultCount = 0
+			const normalizedDefaultItems = normalizedItems.map(item => {
+				if (!item.isDefault) {
+					return item
+				}
+
+				defaultCount += 1
+				if ((!multiple && defaultCount > 1) || (multiple && defaultCount > maxSelect)) {
+					return {
+						...item,
+						isDefault: false
+					}
+				}
+
+				return item
+			})
+
+			return {
+				groupId: trimString(group.groupId || group.group_id) || `group_${Date.now()}_${groupIndex + 1}`,
+				groupName: trimString(group.groupName || group.group_name) || `\u89c4\u683c${groupIndex + 1}`,
+				multiple,
+				maxSelect,
+				required: true,
+				sort: Number(group.sort) || groupIndex + 1,
+				items: normalizedDefaultItems
+			}
+		})
+		.filter(group => group.groupName && group.items.length)
+		.sort(sortByNumber)
+}
+
+async function normalizeManageCategory(category = {}) {
+	return {
+		id: category._id,
+		name: category.name || '',
+		sort: category.sort || 0,
+		status: category.status || 'enabled',
+		iconFileId: category.iconFileId || '',
+		iconUrl: category.iconUrl || '',
+		imageUrl: await resolveCategoryImage(category)
+	}
+}
+
+async function normalizeManageProduct(product = {}, categoryMap = {}) {
+	const images = await getProductImages(product)
+	const tags = normalizeMenuTags(product.tags)
+	const optionGroups = normalizeEditableOptionGroups(product.optionGroups)
+
+	return {
+		id: product._id,
+		categoryId: product.categoryId || '',
+		categoryName: categoryMap[product.categoryId] || '',
+		name: product.name || '',
+		description: product.description || '',
+		recipeText: product.recipeText || '',
+		coverFileId: product.coverFileId || '',
+		coverUrl: product.coverUrl || '',
+		imageUrl: images.length ? images[0].url : DEFAULT_MENU_PRODUCT_IMAGE,
+		tags,
+		optionGroups,
+		status: product.status || 'enabled',
+		sort: Number(product.sort) || 0,
+		createdAt: product.createdAt || '',
+		updatedAt: product.updatedAt || '',
+		tagSummary: tags.map(tag => tag.name).join('\u3001'),
+		optionSummary: optionGroups.map(group => `${group.groupName}\uff1a${group.items.map(item => item.name).join('\u3001')}`).join(' | ')
+	}
+}
+
+function buildMenuProductPayload(payload = {}) {
+	const tags = normalizeMenuTags(payload.tags)
+	const optionGroups = normalizeEditableOptionGroups(payload.optionGroups)
+
+	return {
+		categoryId: trimString(payload.categoryId),
+		name: trimString(payload.name),
+		description: trimString(payload.description),
+		recipeText: trimString(payload.recipeText),
+		coverFileId: trimString(payload.coverFileId),
+		coverUrl: trimString(payload.coverUrl) || DEFAULT_MENU_PRODUCT_IMAGE,
+		tags: tags.map(tag => ({
+			name: tag.name,
+			color: tag.color
+		})),
+		optionGroups: optionGroups.map(group => ({
+			groupId: group.groupId,
+			groupName: group.groupName,
+			multiple: !!group.multiple,
+			maxSelect: group.multiple ? Math.max(1, Number(group.maxSelect) || group.items.length || 1) : 1,
+			required: true,
+			sort: group.sort || 0,
+			items: group.items.map((item, itemIndex) => ({
+				itemId: item.itemId,
+				name: item.name,
+				isDefault: !!item.isDefault,
+				sort: item.sort || itemIndex + 1
+			}))
+		})),
+		sort: Number(payload.sort) || 0,
+		status: payload.status === 'disabled' ? 'disabled' : 'enabled'
+	}
+}
+
+async function normalizeProduct(product) {
+	const materials = normalizeProductOptions(product)
+
 	return {
 		id: product._id,
 		name: product.name,
@@ -138,10 +376,10 @@ function normalizeProduct(product) {
 		recipe_text: product.recipeText || '',
 		label: '',
 		category_id: product.categoryId,
-		is_single: !!product.isSingle,
-		support_takeaway: product.supportTakeaway ? 1 : 0,
+		is_single: !materials.length,
+		support_takeaway: product.supportTakeaway === false ? 0 : 1,
 		sort: product.sort || 0,
-		images: getProductImages(product),
+		images: await getProductImages(product),
 		name_image: '',
 		show_trademark: false,
 		activity_ids: [],
@@ -153,19 +391,7 @@ function normalizeProduct(product) {
 				label_color: tag.color || '#8BB58F'
 			}))
 			: [],
-		materials: Array.isArray(product.optionGroups)
-			? product.optionGroups.map(group => ({
-				group_name: group.groupName,
-				values: Array.isArray(group.items)
-					? group.items.map(item => ({
-						id: item.itemId,
-						name: item.name,
-						price: '0',
-						is_selected: !!item.isDefault
-					}))
-					: []
-			}))
-			: [],
+		materials,
 		is_premade: '0',
 		remark: product.recipeText || '',
 		is_enable: product.status === 'enabled' ? 1 : 0,
@@ -178,18 +404,22 @@ function normalizeProduct(product) {
 	}
 }
 
-function normalizeCategories(categories = [], products = []) {
-	return categories.map(category => ({
-		id: category._id,
-		name: category.name,
-		sort: category.sort || 0,
-		category_image_url: category.iconUrl || '',
-		products: products
-			.filter(product => product.categoryId === category._id)
-			.sort((a, b) => (a.sort || 0) - (b.sort || 0))
-			.map(normalizeProduct),
-		categoryAds: []
-	}))
+async function normalizeCategories(categories = [], products = []) {
+	return Promise.all(
+		categories.map(async category => ({
+			id: category._id,
+			name: category.name,
+			sort: category.sort || 0,
+			category_image_url: await resolveCategoryImage(category),
+			products: await Promise.all(
+				products
+					.filter(product => product.categoryId === category._id)
+					.sort(sortByNumber)
+					.map(normalizeProduct)
+			),
+			categoryAds: []
+		}))
+	)
 }
 
 function normalizeMember(member) {
@@ -302,6 +532,141 @@ async function loadCategoriesFromCloud() {
 	])
 
 	return normalizeCategories(categoryResult.data || [], productResult.data || [])
+}
+
+async function listMenuCategories() {
+	const db = getDatabase()
+	if (!db) {
+		return []
+	}
+
+	try {
+		const { data = [] } = await db.collection('menuCategories').orderBy('sort', 'asc').get()
+		const categories = data.filter(category => category.status !== 'deleted')
+		return Promise.all(categories.map(normalizeManageCategory))
+	} catch (error) {
+		return []
+	}
+}
+
+async function listMenuProducts() {
+	const db = getDatabase()
+	if (!db) {
+		return []
+	}
+
+	try {
+		const [categoryResult, productResult] = await Promise.all([
+			db.collection('menuCategories').orderBy('sort', 'asc').get(),
+			db.collection('menuProducts').orderBy('sort', 'asc').get()
+		])
+		const categoryMap = (categoryResult.data || []).reduce((acc, category) => {
+			if (category.status !== 'deleted') {
+				acc[category._id] = category.name || ''
+			}
+			return acc
+		}, {})
+		const products = (productResult.data || []).filter(product => product.status !== 'deleted')
+
+		return Promise.all(products.map(product => normalizeManageProduct(product, categoryMap)))
+	} catch (error) {
+		return []
+	}
+}
+
+async function findMenuProductDocument(db, productId) {
+	const id = trimString(productId)
+	if (!id) {
+		return null
+	}
+
+	try {
+		const { data = [] } = await db.collection('menuProducts').where({
+			_id: id
+		}).limit(1).get()
+		return data.length ? data[0] : null
+	} catch (error) {
+		return null
+	}
+}
+
+async function getMenuProduct(productId) {
+	const id = trimString(productId)
+	if (!id) {
+		return null
+	}
+
+	const db = getDatabase()
+	if (!db) {
+		return null
+	}
+
+	try {
+		const [categoryResult, productData] = await Promise.all([
+			db.collection('menuCategories').orderBy('sort', 'asc').get(),
+			findMenuProductDocument(db, id)
+		])
+		const categoryMap = (categoryResult.data || []).reduce((acc, category) => {
+			if (category.status !== 'deleted') {
+				acc[category._id] = category.name || ''
+			}
+			return acc
+		}, {})
+
+		if (!productData) {
+			return null
+		}
+
+		return normalizeManageProduct(productData, categoryMap)
+	} catch (error) {
+		return null
+	}
+}
+
+async function saveMenuProduct(payload = {}) {
+	const normalizedPayload = buildMenuProductPayload(payload)
+	if (!normalizedPayload.name) {
+		throw new Error('Missing product name')
+	}
+	if (!normalizedPayload.categoryId) {
+		throw new Error('Missing categoryId')
+	}
+
+	const productId = trimString(payload.id)
+	const result = await callCloudFunction('manageMenuProduct', {
+		action: 'save',
+		productId,
+		payload: normalizedPayload
+	})
+
+	return getMenuProduct(result.productId || productId)
+}
+
+async function updateMenuProductStatus(productId, status = 'enabled') {
+	const id = trimString(productId)
+	if (!id) {
+		throw new Error('Missing productId')
+	}
+
+	await callCloudFunction('manageMenuProduct', {
+		action: 'updateStatus',
+		productId: id,
+		status: status === 'disabled' ? 'disabled' : 'enabled'
+	})
+
+	return getMenuProduct(id)
+}
+
+async function deleteMenuProduct(productId) {
+	const id = trimString(productId)
+	if (!id) {
+		throw new Error('Missing productId')
+	}
+
+	return callCloudFunction('manageMenuProduct', {
+		action: 'delete',
+		productId: id
+	})
 }
 
 async function listOrders() {
@@ -417,13 +782,25 @@ async function updateMyProfile(payload = {}) {
 	return normalizeBootstrapContext(result)
 }
 
+async function deleteMyAccount() {
+	return callCloudFunction('deleteMyAccount')
+}
+
 export {
 	loadCategoriesFromCloud,
+	listMenuCategories,
+	listMenuProducts,
+	getMenuProduct,
+	saveMenuProduct,
+	updateMenuProductStatus,
+	deleteMenuProduct,
 	listOrders,
 	getOrderDetail,
 	createOrder,
 	updateOrder,
 	bootstrapUserContext,
 	updateMyProfile,
-	resolveCloudFileUrl
+	deleteMyAccount,
+	resolveCloudFileUrl,
+	DEFAULT_MENU_PRODUCT_IMAGE
 }

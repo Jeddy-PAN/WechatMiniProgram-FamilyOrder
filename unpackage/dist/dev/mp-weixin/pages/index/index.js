@@ -54,15 +54,26 @@ const _sfc_main = {
   },
   async onLoad() {
     this.notices = await this.$api("notices");
-    this.categories = await this.$api("categories");
-    this.currentCategoryId = this.categories.length ? this.categories[0].id : 0;
+    await this.loadCategories();
     this.restoreCart();
     this.$nextTick(() => this.calcSize());
   },
-  onShow() {
+  async onShow() {
+    await this.loadCategories();
     this.restoreCart();
   },
   methods: {
+    async loadCategories() {
+      this.categories = await this.$api("categories");
+      if (!this.categories.length) {
+        this.currentCategoryId = 0;
+        return;
+      }
+      if (!this.categories.some((category) => category.id === this.currentCategoryId)) {
+        this.currentCategoryId = this.categories[0].id;
+      }
+      this.$nextTick(() => this.calcSize());
+    },
     restoreCart() {
       const cart = common_vendor.index.getStorageSync("cart");
       this.cart = Array.isArray(cart) ? cart : [];
@@ -214,11 +225,11 @@ if (!Array) {
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return {
-    a: common_assets._imports_0$4,
+    a: common_assets._imports_0$5,
     b: common_vendor.o(($event) => $data.showSearch = true, "e7"),
     c: $options.orderType === "takein" ? "/static/images/common/star_normal.png" : "/static/images/order/order_icon_address.png",
     d: common_vendor.t($options.diningSummary),
-    e: common_assets._imports_7,
+    e: common_assets._imports_0$1,
     f: common_vendor.o((...args) => $options.selectDiningMembers && $options.selectDiningMembers(...args), "04"),
     g: $options.orderType === "takein" ? 1 : "",
     h: common_vendor.o(($event) => $options.switchOrderType("takein"), "bd"),

@@ -7,13 +7,13 @@
 			</button>
 		</view>
 		<view class="content" v-if="order.id">
-			<view class="order-box">
+			<view class="order-box" :class="statusClass">
 				<image src="/static/images/order/icon_making.png" class="status-icon" />
-				<view class="text-color-primary font-size-lg font-weight-bold mb-10">{{ order.statusText }}</view>
-				<view class="text-color-assist font-size-sm">{{ statusDescription }}</view>
+				<view class="status-title font-size-lg font-weight-bold mb-10">{{ order.statusText }}</view>
+				<view class="status-copy font-size-sm">{{ statusDescription }}</view>
 			</view>
 			<view class="flex-fill overflow-auto">
-				<view class="order-info">
+				<view class="order-info" :class="statusClass">
 					<list-cell padding="50rpx 40rpx" line-right bgcolor="#f6f6f6">
 						<view class="w-100 d-flex align-items-center">
 							<view class="flex-fill d-flex flex-column overflow-hidden">
@@ -100,18 +100,29 @@ export default {
 			return this.order.status === 'pending'
 		},
 		canReorder() {
-			return !!this.order.id && this.order.status === 'done'
+			return !!this.order.id && (this.order.status === 'done' || this.order.status === 'cancelled')
+		},
+		statusClass() {
+			if (this.order.status === 'cancelled') {
+				return 'cancelled'
+			}
+
+			if (this.order.status === 'done') {
+				return 'done'
+			}
+
+			return 'pending'
 		},
 		statusDescription() {
 			if (this.order.status === 'done') {
-				return '这餐已经归档完成，后续可以继续参考这份菜单。'
+				return '这笔订单已经安排完成，后续可以继续参考这份菜单。'
 			}
 
 			if (this.order.status === 'cancelled') {
-				return '这笔订单已经取消，不会再进入待安排。'
+				return '这笔订单已经取消，如有需要可以直接再来一单。'
 			}
 
-			return '订单已经提交，家庭成员现在可以看到这份餐单。'
+			return '订单已经提交，当前处于待安排状态。'
 		},
 		diningSummary() {
 			if (this.order.dining_summary) {
@@ -197,6 +208,7 @@ export default {
 		},
 		reorder() {
 			if (!this.order.id) return
+
 			const cart = this.order.items.map(item => ({
 				id: item.product_id,
 				cate_id: item.category_id,
@@ -207,6 +219,7 @@ export default {
 				is_single: !item.materials.length,
 				materials_text: item.materials.map(material => material.name).join(', ')
 			}))
+
 			uni.setStorageSync('cart', cart)
 			uni.switchTab({
 				url: '/pages/index/index'
@@ -265,10 +278,40 @@ export default {
 	background-color: $bg-color-white;
 	flex-shrink: 0;
 
+	&.pending {
+		background: linear-gradient(180deg, #ffffff 0%, #f7fbf6 100%);
+	}
+
+	&.done {
+		background: linear-gradient(180deg, #ffffff 0%, #f3faf2 100%);
+	}
+
+	&.cancelled {
+		background: linear-gradient(180deg, #ffffff 0%, #f6f6f6 100%);
+	}
+
 	.status-icon {
 		width: 100rpx;
 		height: 100rpx;
 		margin-bottom: 30rpx;
+	}
+
+	.status-title {
+		color: #4d6d51;
+	}
+
+	.status-copy {
+		color: $text-color-assist;
+	}
+
+	&.cancelled {
+		.status-title {
+			color: #8f8380;
+		}
+
+		.status-copy {
+			color: #9e9491;
+		}
 	}
 }
 
@@ -290,6 +333,10 @@ export default {
 	border-radius: 0 0 30rpx 30rpx;
 	box-shadow: 0 0 10rpx 0 rgba($color: #333, $alpha: 0.1);
 	margin-bottom: 30rpx;
+
+	&.cancelled {
+		opacity: 0.92;
+	}
 }
 
 .order-actions {

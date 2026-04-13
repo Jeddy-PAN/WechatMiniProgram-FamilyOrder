@@ -5,6 +5,10 @@
 				<view class="intro-title">今日用餐成员</view>
 				<view class="intro-text">{{ selectedSummary }}</view>
 			</view>
+			<view class="page-intro" v-else>
+				<view class="intro-title">家庭成员</view>
+				<view class="intro-text">这里只查看已经注册并加入当前家庭的小程序成员。</view>
+			</view>
 			<list-cell v-for="(member, index) in familyMembers" :key="index" :line-left="false" @tap="handleMemberTap(member)">
 				<view class="address">
 					<image :src="member.avatar || '/static/images/tabbar/my.png'" class="member-avatar"></image>
@@ -26,6 +30,9 @@
 		<view class="footer" v-if="isSelectMode">
 			<button type="default" class="footer-btn secondary" @tap="selectAll">全选</button>
 			<button type="primary" class="footer-btn primary" @tap="finishSelection">完成</button>
+		</view>
+		<view class="footer invite-footer" v-else>
+			<button type="primary" open-type="share" class="footer-btn primary">邀请成员</button>
 		</view>
 	</view>
 </template>
@@ -60,7 +67,7 @@ export default {
 		},
 		selectedSummary() {
 			if (!this.selectedDiningMembers.length) {
-				return '请选择今天要一起吃饭的成员'
+				return '请选择今天要一起吃饭的家庭成员。'
 			}
 
 			const names = this.selectedDiningMembers.map(member => member.name).join('、')
@@ -69,6 +76,12 @@ export default {
 	},
 	onLoad(options) {
 		this.mode = options.mode === 'select-dining' ? 'select-dining' : 'view'
+	},
+	onShareAppMessage() {
+		return {
+			title: '邀请你加入我们家的家庭菜单',
+			path: '/pages/home/home'
+		}
 	},
 	methods: {
 		isSelected(memberId) {
@@ -225,6 +238,10 @@ export default {
 	gap: 20rpx;
 	height: 150rpx;
 	padding: 0 30rpx;
+}
+
+.invite-footer {
+	gap: 0;
 }
 
 .footer-btn {

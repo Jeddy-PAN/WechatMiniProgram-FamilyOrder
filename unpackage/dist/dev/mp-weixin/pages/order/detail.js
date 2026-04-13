@@ -15,16 +15,25 @@ const _sfc_main = {
       return this.order.status === "pending";
     },
     canReorder() {
-      return !!this.order.id && this.order.status === "done";
+      return !!this.order.id && (this.order.status === "done" || this.order.status === "cancelled");
+    },
+    statusClass() {
+      if (this.order.status === "cancelled") {
+        return "cancelled";
+      }
+      if (this.order.status === "done") {
+        return "done";
+      }
+      return "pending";
     },
     statusDescription() {
       if (this.order.status === "done") {
-        return "这餐已经归档完成，后续可以继续参考这份菜单。";
+        return "这笔订单已经安排完成，后续可以继续参考这份菜单。";
       }
       if (this.order.status === "cancelled") {
-        return "这笔订单已经取消，不会再进入待安排。";
+        return "这笔订单已经取消，如有需要可以直接再来一单。";
       }
-      return "订单已经提交，家庭成员现在可以看到这份餐单。";
+      return "订单已经提交，当前处于待安排状态。";
     },
     diningSummary() {
       if (this.order.dining_summary) {
@@ -135,7 +144,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
     a: $options.canReorder
   }, $options.canReorder ? {
-    b: common_assets._imports_0$9,
+    b: common_assets._imports_0$10,
     c: common_vendor.o((...args) => $options.reorder && $options.reorder(...args), "66")
   } : {}, {
     d: $data.order.id
@@ -143,16 +152,17 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     e: common_assets._imports_1$5,
     f: common_vendor.t($data.order.statusText),
     g: common_vendor.t($options.statusDescription),
-    h: common_vendor.t($options.diningSummary),
-    i: common_vendor.t($options.diningPreferences),
-    j: common_assets._imports_2$4,
-    k: common_assets._imports_3$4,
-    l: common_vendor.p({
+    h: common_vendor.n($options.statusClass),
+    i: common_vendor.t($options.diningSummary),
+    j: common_vendor.t($options.diningPreferences),
+    k: common_assets._imports_2$4,
+    l: common_assets._imports_3$4,
+    m: common_vendor.p({
       padding: "50rpx 40rpx",
       ["line-right"]: true,
       bgcolor: "#f6f6f6"
     }),
-    m: common_vendor.f($data.order.items, (item, index, i0) => {
+    n: common_vendor.f($data.order.items, (item, index, i0) => {
       return {
         a: common_vendor.t(item.sname),
         b: common_vendor.t($options.materialsText(item.materials)),
@@ -160,31 +170,32 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         d: index
       };
     }),
-    n: common_vendor.t($options.totalQuantity),
-    o: common_vendor.t($data.order.dining_count || 1),
-    p: common_vendor.p({
+    o: common_vendor.t($options.totalQuantity),
+    p: common_vendor.t($data.order.dining_count || 1),
+    q: common_vendor.p({
       padding: "0 40rpx",
       ["line-right"]: true,
       bgcolor: "#f6f6f6"
     }),
-    q: common_vendor.t($data.order.created_at),
-    r: common_vendor.t($data.order.pickup_type),
-    s: common_vendor.t($data.order.pickup_no),
-    t: common_vendor.t($data.order.no),
-    v: common_vendor.t($data.order.remarks || "无"),
-    w: common_vendor.p({
+    r: common_vendor.t($data.order.created_at),
+    s: common_vendor.t($data.order.pickup_type),
+    t: common_vendor.t($data.order.pickup_no),
+    v: common_vendor.t($data.order.no),
+    w: common_vendor.t($data.order.remarks || "无"),
+    x: common_vendor.p({
       padding: "30rpx 40rpx",
       last: true,
       bgcolor: "#f6f6f6"
     }),
-    x: $options.canOperate
+    y: common_vendor.n($options.statusClass),
+    z: $options.canOperate
   }, $options.canOperate ? {
-    y: $data.submitting,
-    z: common_vendor.o(($event) => $options.submitAction("cancelled"), "86"),
     A: $data.submitting,
-    B: common_vendor.o(($event) => $options.submitAction("done"), "24")
+    B: common_vendor.o(($event) => $options.submitAction("cancelled"), "19"),
+    C: $data.submitting,
+    D: common_vendor.o(($event) => $options.submitAction("done"), "77")
   } : {}) : {
-    C: common_assets._imports_4
+    E: common_assets._imports_4
   });
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-6b23c96c"]]);

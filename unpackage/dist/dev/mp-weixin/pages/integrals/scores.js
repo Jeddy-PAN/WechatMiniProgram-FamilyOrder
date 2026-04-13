@@ -40,7 +40,7 @@ if (!Math) {
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
-    a: common_assets._imports_0$6,
+    a: common_assets._imports_0$7,
     b: !$data.scores.length
   }, !$data.scores.length ? {} : {
     c: common_vendor.f($data.scores, (score, index, i0) => {

@@ -28,7 +28,7 @@ const _sfc_main = {
     },
     selectedSummary() {
       if (!this.selectedDiningMembers.length) {
-        return "请选择今天要一起吃饭的成员";
+        return "请选择今天要一起吃饭的家庭成员。";
       }
       const names = this.selectedDiningMembers.map((member) => member.name).join("、");
       return `${this.selectedDiningMembers.length}人用餐：${names}`;
@@ -36,6 +36,12 @@ const _sfc_main = {
   },
   onLoad(options) {
     this.mode = options.mode === "select-dining" ? "select-dining" : "view";
+  },
+  onShareAppMessage() {
+    return {
+      title: "邀请你加入我们家的家庭菜单",
+      path: "/pages/home/home"
+    };
   },
   methods: {
     isSelected(memberId) {
@@ -93,10 +99,11 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     f: $options.isSelectMode
   }, $options.isSelectMode ? {
-    g: common_vendor.o((...args) => $options.selectAll && $options.selectAll(...args), "aa"),
-    h: common_vendor.o((...args) => $options.finishSelection && $options.finishSelection(...args), "ee")
+    g: common_vendor.o((...args) => $options.selectAll && $options.selectAll(...args), "1b"),
+    h: common_vendor.o((...args) => $options.finishSelection && $options.finishSelection(...args), "73")
   } : {});
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-3b8a8cc4"]]);
+_sfc_main.__runtimeHooks = 2;
 wx.createPage(MiniProgramPage);
 //# sourceMappingURL=../../../.sourcemap/mp-weixin/pages/addresses/addresses.js.map

@@ -76,8 +76,11 @@ export default {
 		}
 	},
 	computed: {
+		hasMaterials() {
+			return Array.isArray(this.productData.materials) && this.productData.materials.length > 0
+		},
 		selectedMaterials() {
-			if (!this.productData.is_single && this.productData.materials) {
+			if (this.hasMaterials) {
 				const materials = []
 				this.productData.materials.forEach(({ values }) => {
 					values.forEach(value => {
@@ -119,17 +122,76 @@ export default {
 		}
 	},
 	methods: {
-		changeMaterialSelected(index, key) {
-			const currentMaterial = this.productData.materials[index].values[key]
-			if (!currentMaterial.is_exclusive) {
-				if (currentMaterial.is_selected) return
-				this.productData.materials[index].values.forEach(value => this.$set(value, 'is_selected', 0))
-				currentMaterial.is_selected = 1
-				this.productData.number = 1
-			} else {
-				currentMaterial.is_selected = !currentMaterial.is_selected
-				this.productData.number = 1
+		getSelectedCount(group = {}) {
+			return Array.isArray(group.values)
+				? group.values.filter(value => value.is_selected).length
+				: 0
+		},
+		validateRequiredMaterials() {
+			if (!this.hasMaterials) {
+				return true
 			}
+
+			const invalidGroup = this.productData.materials.find(group => group.required && !this.getSelectedCount(group))
+			if (!invalidGroup) {
+				return true
+			}
+
+			uni.showToast({
+				title: '\u8bf7\u9009\u62e9' + invalidGroup.group_name,
+				icon: 'none'
+			})
+			return false
+		},
+		changeMaterialSelected(index, key) {
+			const group = this.productData.materials[index]
+			if (!group || !Array.isArray(group.values)) {
+				return
+			}
+
+			const currentMaterial = group.values[key]
+			if (!currentMaterial) {
+				return
+			}
+
+			if (group.multiple) {
+				if (currentMaterial.is_selected) {
+					if (group.required && this.getSelectedCount(group) === 1) {
+						return
+					}
+
+					currentMaterial.is_selected = false
+					this.productData.number = 1
+					return
+				}
+
+				const maxSelect = Math.max(1, Number(group.max_select) || group.values.length || 1)
+				if (this.getSelectedCount(group) >= maxSelect) {
+					uni.showToast({
+						title: `\u6700\u591a\u9009\u62e9${maxSelect}\u9879`,
+						icon: 'none'
+					})
+					return
+				}
+
+				currentMaterial.is_selected = true
+				this.productData.number = 1
+				return
+			}
+
+			if (currentMaterial.is_selected && !group.required) {
+				currentMaterial.is_selected = false
+				this.productData.number = 1
+				return
+			}
+
+			if (currentMaterial.is_selected) {
+				return
+			}
+
+			group.values.forEach(value => this.$set(value, 'is_selected', 0))
+			currentMaterial.is_selected = 1
+			this.productData.number = 1
 		},
 		add() {
 			this.productData.number += 1
@@ -141,6 +203,10 @@ export default {
 			this.productData.number -= 1
 		},
 		addToCart() {
+			if (!this.validateRequiredMaterials()) {
+				return
+			}
+
 			const product = {
 				...this.productData,
 				price: this.selectedPrice,

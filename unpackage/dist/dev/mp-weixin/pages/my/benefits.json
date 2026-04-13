@@ -1,5 +1,5 @@
 {
-  "navigationBarTitleText": "偏好记录",
+  "navigationBarTitleText": "权益记录",
   "usingComponents": {
     "list-cell": "../../components/list-cell/list-cell"
   }

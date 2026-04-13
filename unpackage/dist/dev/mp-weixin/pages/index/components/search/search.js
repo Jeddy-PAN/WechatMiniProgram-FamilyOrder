@@ -97,7 +97,7 @@ if (!Math) {
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
-    a: common_assets._imports_0$4,
+    a: common_assets._imports_0$5,
     b: common_vendor.o([($event) => $data.keyword = $event.detail.value, (...args) => $options.handleKeywordInput && $options.handleKeywordInput(...args)], "b0"),
     c: $data.keyword,
     d: $data.keyword
@@ -108,7 +108,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     g: common_vendor.o((...args) => $options.hide && $options.hide(...args), "e1"),
     h: !$data.result.length
   }, !$data.result.length ? {
-    i: common_assets._imports_0$13,
+    i: common_assets._imports_0$14,
     j: common_vendor.f($data.historySearch, (item, index, i0) => {
       return {
         a: common_vendor.t(item.productName),

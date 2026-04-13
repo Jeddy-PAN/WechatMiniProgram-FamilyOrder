@@ -119,6 +119,21 @@ export const useAppStore = defineStore('app', {
 			}
 
 			syncProfile(this)
+		},
+		RESET_LOCAL_CONTEXT() {
+			const profile = family.saveProfile(family.DEFAULT_PROFILE)
+			uni.removeStorageSync(family.ORDERS_KEY)
+
+			this.userInfo = {}
+			this.isLogin = false
+			this.familyName = profile.familyName
+			this.familyMembers = profile.members
+			this.currentMember = family.getCurrentMember(profile)
+			this.selectedDiningMemberIds = profile.diningMemberIds
+			this.orderType = profile.diningMode
+			this.addresses = []
+			this.address = {}
+			this.remark = profile.remark
 		}
 	}
 })

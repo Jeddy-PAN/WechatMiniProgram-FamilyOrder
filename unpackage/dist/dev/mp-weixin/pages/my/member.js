@@ -10,14 +10,14 @@ const _sfc_main = {
 };
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return {
-    a: common_assets._imports_0$2,
+    a: common_assets._imports_0$3,
     b: common_assets._imports_1$1,
     c: common_assets._imports_2$1,
     d: common_assets._imports_3$3,
     e: common_assets._imports_4$3,
     f: common_assets._imports_5$1,
     g: common_assets._imports_6,
-    h: common_assets._imports_7,
+    h: common_assets._imports_0$1,
     i: $data.agree
   };
 }

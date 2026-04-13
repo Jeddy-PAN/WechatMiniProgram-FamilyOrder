@@ -14,6 +14,7 @@ const _sfc_main = {
       nicknameDialogVisible: false,
       nicknameDraft: "",
       isSaving: false,
+      isDeleting: false,
       form: {
         familyName: "",
         name: "",
@@ -35,6 +36,9 @@ const _sfc_main = {
     currentMember() {
       return this.appStore.currentMember;
     },
+    userInfo() {
+      return this.appStore.userInfo || {};
+    },
     avatarUrl() {
       return this.form.avatar || common_family.DEFAULT_MEMBER_AVATAR;
     },
@@ -46,6 +50,17 @@ const _sfc_main = {
     this.resetForm();
   },
   methods: {
+    confirmAction({ title, content, confirmText = "确认" }) {
+      return new Promise((resolve) => {
+        common_vendor.index.showModal({
+          title,
+          content,
+          confirmText,
+          success: (res) => resolve(!!res.confirm),
+          fail: () => resolve(false)
+        });
+      });
+    },
     resetForm() {
       this.form = {
         familyName: this.familyName || DEFAULT_FAMILY_NAME,
@@ -97,6 +112,9 @@ const _sfc_main = {
     handleNicknameInput({ detail }) {
       this.nicknameDraft = detail.value;
     },
+    useWechatNickname() {
+      this.nicknameDraft = this.userInfo.nickName || this.userInfo.nickname || DEFAULT_MEMBER_NAME;
+    },
     confirmNickname() {
       this.form.name = this.nicknameDraft || DEFAULT_MEMBER_NAME;
       this.closeNicknameDialog();
@@ -144,7 +162,7 @@ const _sfc_main = {
       };
     },
     async save() {
-      if (!this.currentMember || this.isSaving) {
+      if (!this.currentMember || this.isSaving || this.isDeleting) {
         return;
       }
       this.isSaving = true;
@@ -179,6 +197,54 @@ const _sfc_main = {
       } finally {
         this.isSaving = false;
         common_vendor.index.hideLoading();
+      }
+    },
+    async confirmDeleteAccount() {
+      if (this.isSaving || this.isDeleting) {
+        return;
+      }
+      const confirmed = await this.confirmAction({
+        title: "注销自己",
+        content: "确认注销自己吗？注销后你会从当前家庭成员列表中移除，下次重新进入小程序时会自动再次加入。",
+        confirmText: "确认注销"
+      });
+      if (!confirmed) {
+        return;
+      }
+      this.isDeleting = true;
+      common_vendor.index.showLoading({
+        title: "处理中"
+      });
+      try {
+        await common_cloudData.deleteMyAccount();
+        this.appStore.RESET_LOCAL_CONTEXT();
+        common_vendor.index.hideLoading();
+        const acknowledged = await this.confirmAction({
+          title: "已注销",
+          content: "当前账号已从家庭中移除。现在会尝试关闭小程序；下次重新进入时会自动再次加入。",
+          confirmText: "我知道了"
+        });
+        if (acknowledged && typeof common_vendor.wx$1 !== "undefined" && typeof common_vendor.wx$1.exitMiniProgram === "function") {
+          common_vendor.wx$1.exitMiniProgram({
+            fail: () => {
+              common_vendor.index.reLaunch({
+                url: "/pages/home/home"
+              });
+            }
+          });
+          return;
+        }
+        common_vendor.index.reLaunch({
+          url: "/pages/home/home"
+        });
+      } catch (error) {
+        common_vendor.index.hideLoading();
+        common_vendor.index.showToast({
+          title: "注销失败",
+          icon: "none"
+        });
+      } finally {
+        this.isDeleting = false;
       }
     }
   }
@@ -220,37 +286,39 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       padding: "30rpx"
     }),
     o: $data.form.phone,
-    p: common_vendor.o(($event) => $data.form.phone = $event.detail.value, "6c"),
+    p: common_vendor.o(($event) => $data.form.phone = $event.detail.value, "85"),
     q: common_vendor.p({
       ["line-right"]: true,
       padding: "30rpx"
     }),
     r: $data.form.preferences,
-    s: common_vendor.o(($event) => $data.form.preferences = $event.detail.value, "e2"),
+    s: common_vendor.o(($event) => $data.form.preferences = $event.detail.value, "b9"),
     t: common_vendor.p({
       ["line-right"]: true,
       padding: "30rpx",
       last: true
     }),
-    v: common_vendor.o((...args) => $options.save && $options.save(...args), "74"),
-    w: $data.avatarDialogVisible
+    v: common_vendor.o((...args) => $options.save && $options.save(...args), "f7"),
+    w: common_vendor.o((...args) => $options.confirmDeleteAccount && $options.confirmDeleteAccount(...args), "ad"),
+    x: $data.avatarDialogVisible
   }, $data.avatarDialogVisible ? {
-    x: common_vendor.o((...args) => $options.onChooseAvatar && $options.onChooseAvatar(...args), "4c"),
-    y: common_vendor.o((...args) => $options.chooseLocalAvatar && $options.chooseLocalAvatar(...args), "bc"),
-    z: common_vendor.o((...args) => $options.closeAvatarDialog && $options.closeAvatarDialog(...args), "2a"),
-    A: common_vendor.o(() => {
-    }, "7d"),
-    B: common_vendor.o((...args) => $options.closeAvatarDialog && $options.closeAvatarDialog(...args), "6c")
+    y: common_vendor.o((...args) => $options.onChooseAvatar && $options.onChooseAvatar(...args), "d3"),
+    z: common_vendor.o((...args) => $options.chooseLocalAvatar && $options.chooseLocalAvatar(...args), "34"),
+    A: common_vendor.o((...args) => $options.closeAvatarDialog && $options.closeAvatarDialog(...args), "24"),
+    B: common_vendor.o(() => {
+    }, "70"),
+    C: common_vendor.o((...args) => $options.closeAvatarDialog && $options.closeAvatarDialog(...args), "22")
   } : {}, {
-    C: $data.nicknameDialogVisible
+    D: $data.nicknameDialogVisible
   }, $data.nicknameDialogVisible ? {
-    D: $data.nicknameDraft,
-    E: common_vendor.o((...args) => $options.handleNicknameInput && $options.handleNicknameInput(...args), "6b"),
-    F: common_vendor.o((...args) => $options.closeNicknameDialog && $options.closeNicknameDialog(...args), "7c"),
-    G: common_vendor.o((...args) => $options.confirmNickname && $options.confirmNickname(...args), "0c"),
-    H: common_vendor.o(() => {
-    }, "ef"),
-    I: common_vendor.o((...args) => $options.closeNicknameDialog && $options.closeNicknameDialog(...args), "21")
+    E: common_vendor.o((...args) => $options.useWechatNickname && $options.useWechatNickname(...args), "0e"),
+    F: $data.nicknameDraft,
+    G: common_vendor.o((...args) => $options.handleNicknameInput && $options.handleNicknameInput(...args), "ad"),
+    H: common_vendor.o((...args) => $options.closeNicknameDialog && $options.closeNicknameDialog(...args), "eb"),
+    I: common_vendor.o((...args) => $options.confirmNickname && $options.confirmNickname(...args), "b1"),
+    J: common_vendor.o(() => {
+    }, "07"),
+    K: common_vendor.o((...args) => $options.closeNicknameDialog && $options.closeNicknameDialog(...args), "e0")
   } : {});
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-41298dac"]]);

@@ -90,15 +90,33 @@
 			}
 		},
 		{
+			"path": "pages/my/order-manage",
+			"style": {
+				"navigationBarTitleText": "订单管理"
+			}
+		},
+		{
+			"path": "pages/my/menu-manage",
+			"style": {
+				"navigationBarTitleText": "菜品管理"
+			}
+		},
+		{
+			"path": "pages/my/menu-edit",
+			"style": {
+				"navigationBarTitleText": "编辑菜品"
+			}
+		},
+		{
 			"path": "pages/addresses/addresses",
 			"style": {
-				"navigationBarTitleText": "选择成员"
+				"navigationBarTitleText": "家庭成员"
 			}
 		},
 		{
 			"path": "pages/addresses/add",
 			"style": {
-				"navigationBarTitleText": "添加成员"
+				"navigationBarTitleText": "新增成员"
 			}
 		},
 		{
@@ -116,7 +134,7 @@
 		{
 			"path": "pages/home/group-dinner",
 			"style": {
-				"navigationBarTitleText": "聚餐灵感"
+				"navigationBarTitleText": "聚餐"
 			}
 		},
 		{
@@ -128,19 +146,19 @@
 		{
 			"path": "pages/pay/remark",
 			"style": {
-				"navigationBarTitleText": "填写备注"
+				"navigationBarTitleText": "备注信息"
 			}
 		},
 		{
 			"path": "pages/gifts/gifts",
 			"style": {
-				"navigationBarTitleText": "礼品卡"
+				"navigationBarTitleText": "礼品"
 			}
 		},
 		{
 			"path": "pages/my/benefits",
 			"style": {
-				"navigationBarTitleText": "偏好记录"
+				"navigationBarTitleText": "权益记录"
 			}
 		},
 		{

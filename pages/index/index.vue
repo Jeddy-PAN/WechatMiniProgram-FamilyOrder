@@ -155,15 +155,28 @@ export default {
 	},
 	async onLoad() {
 		this.notices = await this.$api('notices')
-		this.categories = await this.$api('categories')
-		this.currentCategoryId = this.categories.length ? this.categories[0].id : 0
+		await this.loadCategories()
 		this.restoreCart()
 		this.$nextTick(() => this.calcSize())
 	},
-	onShow() {
+	async onShow() {
+		await this.loadCategories()
 		this.restoreCart()
 	},
 	methods: {
+		async loadCategories() {
+			this.categories = await this.$api('categories')
+			if (!this.categories.length) {
+				this.currentCategoryId = 0
+				return
+			}
+
+			if (!this.categories.some(category => category.id === this.currentCategoryId)) {
+				this.currentCategoryId = this.categories[0].id
+			}
+
+			this.$nextTick(() => this.calcSize())
+		},
 		restoreCart() {
 			const cart = uni.getStorageSync('cart')
 			this.cart = Array.isArray(cart) ? cart : []

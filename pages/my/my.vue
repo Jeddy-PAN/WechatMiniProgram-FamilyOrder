@@ -8,11 +8,11 @@
 				<view class="member-main">
 					<view class="member-avatar">
 						<image v-if="currentMember && currentMember.avatar" :src="currentMember.avatar" class="member-avatar-image"></image>
-						<view v-else>{{ currentMember ? currentMember.name.slice(0, 1) : '家' }}</view>
+						<view v-else>{{ currentMember ? currentMember.name.slice(0, 1) : '我' }}</view>
 					</view>
 					<view class="member-copy">
 						<view class="member-name-row">
-							<view class="member-name">{{ currentMember ? currentMember.name : '未设置成员' }}</view>
+							<view class="member-name">{{ currentMember ? currentMember.name : '微信用户' }}</view>
 							<view class="member-role" v-if="currentMember">{{ currentMember.role }}</view>
 						</view>
 						<view class="member-family">{{ familyName || '我们家' }}</view>
@@ -39,7 +39,7 @@
 					</view>
 					<view class="grid">
 						<image src="/static/images/my/me_icon_quan.png"></image>
-						<view class="value">{{ orderType === 'takeout' ? '带走' : '在家' }}</view>
+						<view class="value">{{ orderType === 'takeout' ? '打包带走' : '在家吃' }}</view>
 						<view class="title">当前模式</view>
 					</view>
 					<view class="grid">
@@ -93,7 +93,7 @@
 				</view>
 				<view class="grid" @tap="openOrders">
 					<image src="/static/images/my/member_benefits/me_rights_icon_waimai_new.png"></image>
-					<view class="title">查看订单</view>
+					<view class="title">订单管理</view>
 				</view>
 			</view>
 		</view>
@@ -101,7 +101,7 @@
 		<list-cell hover arrow @click="openInfo">
 			<view class="list-cell-wrapper">
 				<view class="title">当前成员设置</view>
-				<view class="subtitle">{{ currentMember ? currentMember.name : '未设置' }}</view>
+				<view class="subtitle">{{ currentMember ? currentMember.name : '微信用户' }}</view>
 			</view>
 		</list-cell>
 		<list-cell hover arrow @click="openFamilyMembers">
@@ -112,14 +112,20 @@
 		</list-cell>
 		<list-cell hover arrow @click="openOrders">
 			<view class="list-cell-wrapper">
-				<view class="title">订单记录</view>
-				<view class="subtitle">待安排和已完成都能查看</view>
+				<view class="title">订单管理</view>
+				<view class="subtitle">查看全部订单，并删除已安排订单</view>
+			</view>
+		</list-cell>
+		<list-cell v-if="false" hover arrow last @click="openRecommend">
+			<view class="list-cell-wrapper">
+				<view class="title">推荐页</view>
+				<view class="subtitle">不知道吃什么时先来看看</view>
 			</view>
 		</list-cell>
 		<list-cell hover arrow last @click="openRecommend">
 			<view class="list-cell-wrapper">
-				<view class="title">推荐页</view>
-				<view class="subtitle">不知道吃什么时先来看看</view>
+				<view class="title">菜品管理</view>
+				<view class="subtitle">查看、编辑、新增和删除家庭菜品</view>
 			</view>
 		</list-cell>
 	</view>
@@ -178,13 +184,13 @@ export default {
 			})
 		},
 		openOrders() {
-			uni.switchTab({
-				url: '/pages/order/order'
+			uni.navigateTo({
+				url: '/pages/my/order-manage'
 			})
 		},
 		openRecommend() {
-			uni.switchTab({
-				url: '/pages/mart/mart'
+			uni.navigateTo({
+				url: '/pages/my/menu-manage'
 			})
 		}
 	}
@@ -371,11 +377,13 @@ export default {
 				font-family: 'Avenir Next', 'Helvetica Neue', Arial, sans-serif;
 				margin-bottom: $spacing-col-sm;
 				font-size: $font-size-lg;
+				text-align: center;
 			}
 
 			.title {
 				font-size: $font-size-sm;
 				color: $text-color-grey;
+				text-align: center;
 			}
 		}
 	}
@@ -439,7 +447,16 @@ export default {
 
 		.subtitle {
 			font-size: $font-size-base;
-			color: $text-color-grey;
+			color: transparent;
+			position: relative;
+
+			&::after {
+				content: '菜品管理';
+				position: absolute;
+				right: 0;
+				top: 0;
+				color: $text-color-grey;
+			}
 		}
 	}
 

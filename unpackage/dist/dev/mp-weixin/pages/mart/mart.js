@@ -16,14 +16,18 @@ const _sfc_main = {
     };
   },
   async onLoad() {
-    const categories = await this.$api("categories");
-    this.recommendList = categories.reduce((acc, category) => acc.concat(category.products.slice(0, 2)), []).slice(0, 6);
+    await this.loadRecommendList();
     this.restoreCart();
   },
-  onShow() {
+  async onShow() {
+    await this.loadRecommendList();
     this.restoreCart();
   },
   methods: {
+    async loadRecommendList() {
+      const categories = await this.$api("categories");
+      this.recommendList = categories.reduce((acc, category) => acc.concat(category.products.slice(0, 2)), []).slice(0, 6);
+    },
     restoreCart() {
       const cart = common_vendor.index.getStorageSync("cart");
       this.cart = Array.isArray(cart) ? cart : [];

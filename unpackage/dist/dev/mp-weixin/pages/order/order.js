@@ -5,7 +5,7 @@ const common_assets = require("../../common/assets.js");
 const TABS = [
   { key: "all", label: "全部" },
   { key: "pending", label: "待安排" },
-  { key: "done", label: "已安排" }
+  { key: "arranged", label: "已安排" }
 ];
 const _sfc_main = {
   data() {
@@ -24,22 +24,22 @@ const _sfc_main = {
       if (this.currentTabKey === "pending") {
         return this.pendingOrders;
       }
-      if (this.currentTabKey === "done") {
-        return this.doneOrders;
+      if (this.currentTabKey === "arranged") {
+        return this.arrangedOrders;
       }
       return this.orders;
     },
     pendingOrders() {
       return this.orders.filter((item) => item.status === "pending");
     },
-    doneOrders() {
+    arrangedOrders() {
       return this.orders.filter((item) => item.status === "done" || item.status === "cancelled");
     },
     emptyText() {
       if (this.currentTabKey === "pending") {
         return "还没有待安排的订单";
       }
-      if (this.currentTabKey === "done") {
+      if (this.currentTabKey === "arranged") {
         return "还没有已安排的订单";
       }
       return "还没有任何订单记录";
@@ -58,6 +58,15 @@ const _sfc_main = {
           fail: () => resolve(false)
         });
       });
+    },
+    statusClass(status) {
+      if (status === "cancelled") {
+        return "cancelled";
+      }
+      if (status === "done") {
+        return "done";
+      }
+      return "pending";
     },
     async loadOrders() {
       this.orders = await common_cloudData.listOrders();
@@ -155,36 +164,38 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       return common_vendor.e({
         a: common_vendor.t($options.diningSummary(order)),
         b: common_vendor.t(order.statusText),
-        c: common_vendor.o(($event) => $options.toDetail(order), order.id),
-        d: common_vendor.f(order.items, (item, index, i1) => {
+        c: common_vendor.n($options.statusClass(order.status)),
+        d: common_vendor.o(($event) => $options.toDetail(order), order.id),
+        e: common_vendor.f(order.items, (item, index, i1) => {
           return {
             a: common_vendor.t(item.sname),
             b: common_vendor.t(item.quantity),
             c: index
           };
         }),
-        e: common_vendor.t(order.no),
-        f: common_vendor.t(order.created_at),
-        g: common_vendor.t(order.pickup_type),
-        h: common_vendor.t($options.orderDishSummary(order)),
-        i: common_vendor.o(($event) => $options.toDetail(order), order.id),
-        j: order.status === "pending"
+        f: common_vendor.t(order.no),
+        g: common_vendor.t(order.created_at),
+        h: common_vendor.t(order.pickup_type),
+        i: common_vendor.t($options.orderDishSummary(order)),
+        j: common_vendor.o(($event) => $options.toDetail(order), order.id),
+        k: order.status === "pending"
       }, order.status === "pending" ? {
-        k: $options.isUpdating(order.id),
-        l: common_vendor.o(($event) => $options.changeOrderStatus(order, "cancelled"), order.id),
-        m: $options.isUpdating(order.id),
-        n: common_vendor.o(($event) => $options.changeOrderStatus(order, "done"), order.id)
+        l: $options.isUpdating(order.id),
+        m: common_vendor.o(($event) => $options.changeOrderStatus(order, "cancelled"), order.id),
+        n: $options.isUpdating(order.id),
+        o: common_vendor.o(($event) => $options.changeOrderStatus(order, "done"), order.id)
       } : {
-        o: common_vendor.o(($event) => $options.reorder(order), order.id)
+        p: common_vendor.o(($event) => $options.reorder(order), order.id)
       }, {
-        p: order.id
+        q: order.status === "cancelled" ? 1 : "",
+        r: order.id
       });
     }),
-    d: common_assets._imports_7
+    d: common_assets._imports_0$1
   } : {
     e: common_assets._imports_4,
     f: common_vendor.t($options.emptyText),
-    g: common_vendor.o((...args) => $options.goToOrder && $options.goToOrder(...args), "12")
+    g: common_vendor.o((...args) => $options.goToOrder && $options.goToOrder(...args), "1d")
   });
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-93207a4f"]]);

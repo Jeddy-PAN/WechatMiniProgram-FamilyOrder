@@ -29,7 +29,7 @@
 			<list-cell line-right padding="30rpx">
 				<view class="form-item">
 					<view class="label">当前角色</view>
-					<input type="text" v-model="form.role" placeholder="请输入角色" />
+					<input type="text" v-model="form.role" placeholder="请输入当前角色" />
 				</view>
 			</list-cell>
 			<list-cell line-right padding="30rpx">
@@ -41,20 +41,24 @@
 			<list-cell line-right padding="30rpx" last>
 				<view class="form-item textarea-item">
 					<view class="label">口味偏好</view>
-					<textarea v-model="form.preferences" maxlength="80" placeholder="例如：少辣、清淡、爱喝汤" />
+					<textarea v-model="form.preferences" maxlength="80" placeholder="比如少辣、少油、不要香菜等" />
 				</view>
 			</list-cell>
 		</view>
 		<view class="save-btn">
 			<button type="info" @tap="save">保存</button>
 		</view>
+		<view class="danger-zone">
+			<button class="danger-btn" @tap="confirmDeleteAccount">注销自己</button>
+			<view class="danger-tip">注销后将从当前家庭移除，下次重新进入小程序时会自动再次加入。</view>
+		</view>
 
 		<view class="dialog-mask" v-if="avatarDialogVisible" @tap="closeAvatarDialog">
 			<view class="dialog-card" @tap.stop>
 				<view class="dialog-title">修改个人头像</view>
-				<view class="dialog-desc">选择微信头像，或者上传一张新的图片。</view>
-				<button class="dialog-button primary" open-type="chooseAvatar" @chooseavatar="onChooseAvatar">微信头像</button>
-				<button class="dialog-button" @tap="chooseLocalAvatar">上传图片</button>
+				<view class="dialog-desc">可以直接使用微信头像，也可以从相册或拍照上传新的头像。</view>
+				<button class="dialog-button primary" open-type="chooseAvatar" @chooseavatar="onChooseAvatar">使用微信头像</button>
+				<button class="dialog-button" @tap="chooseLocalAvatar">上传新头像</button>
 				<button class="dialog-button plain" @tap="closeAvatarDialog">取消</button>
 			</view>
 		</view>
@@ -62,7 +66,8 @@
 		<view class="dialog-mask" v-if="nicknameDialogVisible" @tap="closeNicknameDialog">
 			<view class="dialog-card" @tap.stop>
 				<view class="dialog-title">修改成员名称</view>
-				<view class="dialog-desc">支持采用微信昵称，也可以直接手动输入。</view>
+				<view class="dialog-desc">可以手动输入，也可以直接使用微信昵称。</view>
+				<button class="dialog-button primary" @tap="useWechatNickname">使用微信昵称</button>
 				<input
 					class="nickname-input"
 					type="nickname"
@@ -72,7 +77,7 @@
 				/>
 				<view class="dialog-actions">
 					<button class="dialog-half plain" @tap="closeNicknameDialog">取消</button>
-					<button class="dialog-half primary" @tap="confirmNickname">确定</button>
+					<button class="dialog-half primary" @tap="confirmNickname">确认</button>
 				</view>
 			</view>
 		</view>
@@ -82,7 +87,7 @@
 <script>
 import { useAppStore } from '@/store'
 import { initCloud } from '@/common/cloud.js'
-import { updateMyProfile } from '@/common/cloud-data.js'
+import { updateMyProfile, deleteMyAccount } from '@/common/cloud-data.js'
 import { DEFAULT_MEMBER_AVATAR } from '@/common/family.js'
 
 const DEFAULT_FAMILY_NAME = '我们家'
@@ -96,6 +101,7 @@ export default {
 			nicknameDialogVisible: false,
 			nicknameDraft: '',
 			isSaving: false,
+			isDeleting: false,
 			form: {
 				familyName: '',
 				name: '',
@@ -117,6 +123,9 @@ export default {
 		currentMember() {
 			return this.appStore.currentMember
 		},
+		userInfo() {
+			return this.appStore.userInfo || {}
+		},
 		avatarUrl() {
 			return this.form.avatar || DEFAULT_MEMBER_AVATAR
 		},
@@ -128,6 +137,17 @@ export default {
 		this.resetForm()
 	},
 	methods: {
+		confirmAction({ title, content, confirmText = '确认' }) {
+			return new Promise(resolve => {
+				uni.showModal({
+					title,
+					content,
+					confirmText,
+					success: res => resolve(!!res.confirm),
+					fail: () => resolve(false)
+				})
+			})
+		},
 		resetForm() {
 			this.form = {
 				familyName: this.familyName || DEFAULT_FAMILY_NAME,
@@ -178,6 +198,9 @@ export default {
 		},
 		handleNicknameInput({ detail }) {
 			this.nicknameDraft = detail.value
+		},
+		useWechatNickname() {
+			this.nicknameDraft = this.userInfo.nickName || this.userInfo.nickname || DEFAULT_MEMBER_NAME
 		},
 		confirmNickname() {
 			this.form.name = this.nicknameDraft || DEFAULT_MEMBER_NAME
@@ -232,7 +255,7 @@ export default {
 			}
 		},
 		async save() {
-			if (!this.currentMember || this.isSaving) {
+			if (!this.currentMember || this.isSaving || this.isDeleting) {
 				return
 			}
 
@@ -271,6 +294,60 @@ export default {
 			} finally {
 				this.isSaving = false
 				uni.hideLoading()
+			}
+		},
+		async confirmDeleteAccount() {
+			if (this.isSaving || this.isDeleting) {
+				return
+			}
+
+			const confirmed = await this.confirmAction({
+				title: '注销自己',
+				content: '确认注销自己吗？注销后你会从当前家庭成员列表中移除，下次重新进入小程序时会自动再次加入。',
+				confirmText: '确认注销'
+			})
+
+			if (!confirmed) {
+				return
+			}
+
+			this.isDeleting = true
+			uni.showLoading({
+				title: '处理中'
+			})
+
+			try {
+				await deleteMyAccount()
+				this.appStore.RESET_LOCAL_CONTEXT()
+				uni.hideLoading()
+				const acknowledged = await this.confirmAction({
+					title: '已注销',
+					content: '当前账号已从家庭中移除。现在会尝试关闭小程序；下次重新进入时会自动再次加入。',
+					confirmText: '我知道了'
+				})
+
+				if (acknowledged && typeof wx !== 'undefined' && typeof wx.exitMiniProgram === 'function') {
+					wx.exitMiniProgram({
+						fail: () => {
+							uni.reLaunch({
+								url: '/pages/home/home'
+							})
+						}
+					})
+					return
+				}
+
+				uni.reLaunch({
+					url: '/pages/home/home'
+				})
+			} catch (error) {
+				uni.hideLoading()
+				uni.showToast({
+					title: '注销失败',
+					icon: 'none'
+				})
+			} finally {
+				this.isDeleting = false
 			}
 		}
 	}
@@ -371,6 +448,32 @@ export default {
 	button {
 		width: 100%;
 		font-size: $font-size-extra-lg;
+	}
+}
+
+.danger-zone {
+	padding: 24rpx 30rpx 60rpx;
+
+	.danger-btn {
+		width: 100%;
+		height: 84rpx;
+		line-height: 84rpx;
+		border-radius: 24rpx !important;
+		background: #fff4f1 !important;
+		color: #b46a55 !important;
+		border: 1rpx solid rgba(180, 106, 85, 0.35) !important;
+
+		&::after {
+			border: 0 !important;
+		}
+	}
+
+	.danger-tip {
+		margin-top: 18rpx;
+		font-size: 22rpx;
+		line-height: 1.6;
+		color: #8f7c74;
+		text-align: center;
 	}
 }
 

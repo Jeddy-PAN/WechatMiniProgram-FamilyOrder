@@ -21,6 +21,9 @@ if (!Math) {
   "./pages/task-center/task-center.js";
   "./pages/integrals/scores.js";
   "./pages/my/member.js";
+  "./pages/my/order-manage.js";
+  "./pages/my/menu-manage.js";
+  "./pages/my/menu-edit.js";
   "./pages/addresses/addresses.js";
   "./pages/addresses/add.js";
   "./pages/pay/pay.js";

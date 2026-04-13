@@ -109,6 +109,20 @@ const useAppStore = common_vendor.defineStore("app", {
         this.selectedDiningMemberIds = [this.currentMember.id];
       }
       syncProfile(this);
+    },
+    RESET_LOCAL_CONTEXT() {
+      const profile = common_family.family.saveProfile(common_family.family.DEFAULT_PROFILE);
+      common_vendor.index.removeStorageSync(common_family.family.ORDERS_KEY);
+      this.userInfo = {};
+      this.isLogin = false;
+      this.familyName = profile.familyName;
+      this.familyMembers = profile.members;
+      this.currentMember = common_family.family.getCurrentMember(profile);
+      this.selectedDiningMemberIds = profile.diningMemberIds;
+      this.orderType = profile.diningMode;
+      this.addresses = [];
+      this.address = {};
+      this.remark = profile.remark;
     }
   }
 });
