@@ -1,5 +1,5 @@
 {
-  "navigationBarTitleText": "开始点餐",
+  "navigationBarTitleText": "点餐",
   "disableScroll": true,
   "usingComponents": {
     "actions": "./components/actions/actions",

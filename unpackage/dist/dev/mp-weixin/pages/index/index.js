@@ -225,7 +225,7 @@ if (!Array) {
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return {
-    a: common_assets._imports_0$5,
+    a: common_assets._imports_0$3,
     b: common_vendor.o(($event) => $data.showSearch = true, "e7"),
     c: $options.orderType === "takein" ? "/static/images/common/star_normal.png" : "/static/images/order/order_icon_address.png",
     d: common_vendor.t($options.diningSummary),

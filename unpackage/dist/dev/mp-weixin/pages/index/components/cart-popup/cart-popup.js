@@ -62,7 +62,7 @@ if (!Math) {
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return {
     a: common_vendor.t($options.orderType === "takeout" ? "打包带走" : "在家吃"),
-    b: common_assets._imports_0$14,
+    b: common_assets._imports_0$8,
     c: common_vendor.o((...args) => $options.clear && $options.clear(...args), "25"),
     d: common_vendor.f($props.cart, (item, index, i0) => {
       return common_vendor.e({

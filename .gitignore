@@ -1,0 +1,28 @@
+# uni-app build output
+unpackage/
+
+# dependencies
+node_modules/
+
+# local private config
+project.private.config.json
+.env
+.env.*
+!.env.example
+
+# logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# system files
+.DS_Store
+Thumbs.db
+
+# editor temp files
+.vscode/
+.idea/
+*.swp
+*.swo

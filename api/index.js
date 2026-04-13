@@ -1,24 +1,14 @@
-﻿import categories from './categories.js'
-import productList from './productList.js'
+import categories from './categories.js'
 import notices from './notices.js'
-import productDetail from './productDetail.js'
-import scores from './scores.js'
-import martDetail from './martDetail.js'
 import hotSearch from './hotSearch.js'
 import historySearch from './historySearch.js'
-import giftCards from './giftCards.js'
 import { loadCategoriesFromCloud } from '../common/cloud-data.js'
 
 const json = {
 	categories,
-	productList,
 	notices,
-	productDetail,
-	scores,
-	martDetail,
 	hotSearch,
-	historySearch,
-	giftCards
+	historySearch
 }
 
 const cloudLoaders = {

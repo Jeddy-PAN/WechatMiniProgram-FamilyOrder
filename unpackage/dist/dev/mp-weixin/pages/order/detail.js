@@ -144,19 +144,19 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
     a: $options.canReorder
   }, $options.canReorder ? {
-    b: common_assets._imports_0$10,
+    b: common_assets._imports_0$4,
     c: common_vendor.o((...args) => $options.reorder && $options.reorder(...args), "66")
   } : {}, {
     d: $data.order.id
   }, $data.order.id ? common_vendor.e({
-    e: common_assets._imports_1$5,
+    e: common_assets._imports_1$2,
     f: common_vendor.t($data.order.statusText),
     g: common_vendor.t($options.statusDescription),
     h: common_vendor.n($options.statusClass),
     i: common_vendor.t($options.diningSummary),
     j: common_vendor.t($options.diningPreferences),
-    k: common_assets._imports_2$4,
-    l: common_assets._imports_3$4,
+    k: common_assets._imports_2$2,
+    l: common_assets._imports_3$2,
     m: common_vendor.p({
       padding: "50rpx 40rpx",
       ["line-right"]: true,
