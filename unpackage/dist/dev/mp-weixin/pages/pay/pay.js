@@ -2,6 +2,7 @@
 const common_vendor = require("../../common/vendor.js");
 const store_index = require("../../store/index.js");
 const common_cloudData = require("../../common/cloud-data.js");
+const common_cart = require("../../common/cart.js");
 const _sfc_main = {
   data() {
     return {
@@ -46,8 +47,7 @@ const _sfc_main = {
     }
   },
   onShow() {
-    const cart = common_vendor.index.getStorageSync("cart");
-    this.cart = Array.isArray(cart) ? cart : [];
+    this.cart = common_cart.restoreCart();
   },
   methods: {
     materialsText(item) {
@@ -95,7 +95,8 @@ const _sfc_main = {
         if (!order || !order.id) {
           throw new Error("订单创建失败");
         }
-        common_vendor.index.removeStorageSync("cart");
+        this.appStore.SET_REMARK("");
+        common_vendor.index.removeStorageSync(common_cart.CART_STORAGE_KEY);
         this.cart = [];
         common_vendor.index.showToast({
           title: "订单已提交",

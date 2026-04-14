@@ -101,6 +101,7 @@
 
 <script>
 import { useAppStore } from '@/store'
+import { restoreCart as restoreStoredCart, syncCart as syncStoredCart, addToCart, minusFromCart, clearCart as createEmptyCart } from '@/common/cart.js'
 import Actions from './components/actions/actions.vue'
 import ProductModal from './components/product-modal/product-modal.vue'
 import CartBar from './components/cartbar/cartbar.vue'
@@ -123,7 +124,8 @@ export default {
 			ads: ['/static/images/home/home_pic_meal1.jpg', '/static/images/home/home_pic_meal2.jpg', '/static/images/home/home_pic_meal3.jpg'],
 			productModalVisible: false,
 			productsScrollTop: 0,
-			showSearch: false
+			showSearch: false,
+			hasInitialized: false
 		}
 	},
 	computed: {
@@ -157,9 +159,13 @@ export default {
 		this.notices = await this.$api('notices')
 		await this.loadCategories()
 		this.restoreCart()
-		this.$nextTick(() => this.calcSize())
+		this.hasInitialized = true
 	},
 	async onShow() {
+		if (!this.hasInitialized) {
+			return
+		}
+
 		await this.loadCategories()
 		this.restoreCart()
 	},
@@ -178,11 +184,10 @@ export default {
 			this.$nextTick(() => this.calcSize())
 		},
 		restoreCart() {
-			const cart = uni.getStorageSync('cart')
-			this.cart = Array.isArray(cart) ? cart : []
+			this.cart = restoreStoredCart()
 		},
 		syncCart() {
-			uni.setStorageSync('cart', this.cart)
+			this.cart = syncStoredCart(this.cart)
 		},
 		selectDiningMembers() {
 			uni.navigateTo({
@@ -193,44 +198,11 @@ export default {
 			this.appStore.SET_ORDER_TYPE(type)
 		},
 		handleAddToCart(product) {
-			const index = this.cart.findIndex(item => {
-				if (!product.is_single) {
-					return item.id === product.id && item.materials_text === product.materials_text
-				}
-				return item.id === product.id
-			})
-
-			if (index > -1) {
-				this.cart[index].number += product.number || 1
-				this.syncCart()
-				return
-			}
-
-			this.cart.push({
-				id: product.id,
-				cate_id: product.category_id,
-				name: product.name,
-				price: product.price,
-				number: product.number || 1,
-				image: product.images[0].url,
-				is_single: product.is_single,
-				materials_text: product.materials_text || ''
-			})
+			this.cart = addToCart(this.cart, product)
 			this.syncCart()
 		},
 		handleMinusFromCart(product) {
-			let index
-			if (product.is_single) {
-				index = this.cart.findIndex(item => item.id === product.id)
-			} else {
-				index = this.cart.findIndex(item => item.id === product.id && item.materials_text === product.materials_text)
-			}
-
-			if (index < 0) return
-			this.cart[index].number -= 1
-			if (this.cart[index].number <= 0) {
-				this.cart.splice(index, 1)
-			}
+			this.cart = minusFromCart(this.cart, product)
 			this.syncCart()
 		},
 		showProductDetailModal(product) {
@@ -246,7 +218,7 @@ export default {
 			this.product = {}
 		},
 		clearCart() {
-			this.cart = []
+			this.cart = createEmptyCart()
 			this.syncCart()
 		},
 		productSummary(product) {
@@ -274,33 +246,29 @@ export default {
 			}
 		},
 		calcSize() {
-			let height = 0
-			const adsView = uni.createSelectorQuery().select('#ads')
-			adsView
-				.fields(
-					{
-						size: true
-					},
-					data => {
-						height += Math.floor(data.height)
-					}
-				)
-				.exec()
+			if (!this.categories.length) {
+				return
+			}
 
+			const query = uni.createSelectorQuery().in(this)
+			query.select('#ads').boundingClientRect()
 			this.categories.forEach(item => {
-				const view = uni.createSelectorQuery().select(`#products-${item.id}`)
-				view
-					.fields(
-						{
-							size: true
-						},
-						data => {
-							item.top = height
-							height += Math.floor(data.height)
-							item.bottom = height
-						}
-					)
-					.exec()
+				query.select(`#products-${item.id}`).boundingClientRect()
+			})
+
+			query.exec(rects => {
+				if (!Array.isArray(rects) || !rects.length) {
+					return
+				}
+
+				let height = Math.floor((rects[0] && rects[0].height) || 0)
+				this.categories.forEach((item, index) => {
+					const rect = rects[index + 1]
+					const sectionHeight = Math.floor((rect && rect.height) || 0)
+					this.$set(item, 'top', height)
+					height += sectionHeight
+					this.$set(item, 'bottom', height)
+				})
 			})
 		},
 		pay() {

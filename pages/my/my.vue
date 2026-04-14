@@ -29,7 +29,6 @@
 						<view class="wenyue-font">家庭概览</view>
 					</view>
 					<image :src="currentMember && currentMember.avatar ? currentMember.avatar : '/static/images/tabbar/my.png'" class="avatar"></image>
-					<view class="badage">{{ activeOrders }}</view>
 				</view>
 				<view class="row">
 					<view class="grid" @tap="openFamilyMembers">
@@ -37,17 +36,17 @@
 						<view class="value">{{ familyMembers.length }}</view>
 						<view class="title">家庭成员</view>
 					</view>
-					<view class="grid">
+					<view class="grid" @tap="toggleOrderType">
 						<image src="/static/images/my/me_icon_quan.png"></image>
-						<view class="value">{{ orderType === 'takeout' ? '打包带走' : '在家吃' }}</view>
+						<view class="value">{{ orderType === 'takeout' ? '在外' : '在家吃' }}</view>
 						<view class="title">当前模式</view>
 					</view>
-					<view class="grid">
+					<view class="grid" @tap="openPendingOrders">
 						<image src="/static/images/my/me_icon_wallet.png"></image>
 						<view class="value">{{ activeOrders }}</view>
 						<view class="title">待安排</view>
 					</view>
-					<view class="grid" @tap="openOrders">
+					<view class="grid" @tap="openAllOrders">
 						<image src="/static/images/my/me_icon_gift_card.png"></image>
 						<view class="value">{{ allOrders }}</view>
 						<view class="title">全部订单</view>
@@ -67,78 +66,43 @@
 
 		<view class="open-gift">
 			<view class="header">
-				<view class="title">家庭习惯</view>
-				<view class="subtitle" @tap="openRecommend">查看推荐</view>
+				<view class="title">功能管理</view>
 			</view>
 			<view class="row">
-				<view class="grid" @tap="goStart">
+				<view class="grid" @tap="openInfo">
 					<image src="/static/images/my/member_benefits/me_rights_icon_free.png"></image>
-					<view class="title">家常快手</view>
-				</view>
-				<view class="grid" @tap="goStart">
-					<image src="/static/images/my/member_benefits/me_rights_icon_1jia1.png"></image>
-					<view class="title">硬菜主菜</view>
-				</view>
-				<view class="grid" @tap="goStart">
-					<image src="/static/images/my/member_benefits/me_rights_icon_2jia1.png"></image>
-					<view class="title">汤和小食</view>
-				</view>
-				<view class="grid" @tap="goStart">
-					<image src="/static/images/my/member_benefits/me_rights_icon_qingshi.png"></image>
-					<view class="title">饮品甜口</view>
+					<view class="title">个人信息</view>
 				</view>
 				<view class="grid" @tap="openFamilyMembers">
-					<image src="/static/images/my/member_benefits/me_rights_icon_youxian_new.png"></image>
+					<image src="/static/images/my/member_benefits/me_rights_icon_1jia1.png"></image>
 					<view class="title">家庭成员</view>
 				</view>
 				<view class="grid" @tap="openOrders">
-					<image src="/static/images/my/member_benefits/me_rights_icon_waimai_new.png"></image>
+					<image src="/static/images/my/member_benefits/me_rights_icon_2jia1.png"></image>
 					<view class="title">订单管理</view>
+				</view>
+				<view class="grid" @tap="openRecommend">
+					<image src="/static/images/my/member_benefits/me_rights_icon_qingshi.png"></image>
+					<view class="title">菜品管理</view>
 				</view>
 			</view>
 		</view>
-
-		<list-cell hover arrow @click="openInfo">
-			<view class="list-cell-wrapper">
-				<view class="title">当前成员设置</view>
-				<view class="subtitle">{{ currentMember ? currentMember.name : '微信用户' }}</view>
-			</view>
-		</list-cell>
-		<list-cell hover arrow @click="openFamilyMembers">
-			<view class="list-cell-wrapper">
-				<view class="title">家庭成员</view>
-				<view class="subtitle">查看已注册的家庭成员</view>
-			</view>
-		</list-cell>
-		<list-cell hover arrow @click="openOrders">
-			<view class="list-cell-wrapper">
-				<view class="title">订单管理</view>
-				<view class="subtitle">查看全部订单，并删除已安排订单</view>
-			</view>
-		</list-cell>
-		<list-cell v-if="false" hover arrow last @click="openRecommend">
-			<view class="list-cell-wrapper">
-				<view class="title">推荐页</view>
-				<view class="subtitle">不知道吃什么时先来看看</view>
-			</view>
-		</list-cell>
-		<list-cell hover arrow last @click="openRecommend">
-			<view class="list-cell-wrapper">
-				<view class="title">菜品管理</view>
-				<view class="subtitle">查看、编辑、新增和删除家庭菜品</view>
-			</view>
-		</list-cell>
 	</view>
 </template>
 
 <script>
 import { useAppStore } from '@/store'
-import { listOrders } from '@/common/cloud-data.js'
+import { getOrderStats } from '@/common/cloud-data.js'
+
+const ORDER_TAB_STORAGE_KEY = 'order_tab_key'
 
 export default {
 	data() {
 		return {
-			orders: []
+			orderStats: {
+				total: 0,
+				pending: 0
+			}
 		}
 	},
 	computed: {
@@ -158,20 +122,35 @@ export default {
 			return this.appStore.orderType
 		},
 		activeOrders() {
-			return this.orders.filter(item => item.status === 'pending').length
+			return this.orderStats.pending || 0
 		},
 		allOrders() {
-			return this.orders.length
+			return this.orderStats.total || 0
 		}
 	},
 	async onShow() {
-		this.orders = await listOrders()
+		this.orderStats = await getOrderStats()
 	},
 	methods: {
+		openOrderTab(tabKey = 'all') {
+			uni.setStorageSync(ORDER_TAB_STORAGE_KEY, tabKey)
+			uni.switchTab({
+				url: '/pages/order/order'
+			})
+		},
 		goStart() {
 			uni.switchTab({
 				url: '/pages/index/index'
 			})
+		},
+		toggleOrderType() {
+			this.appStore.SET_ORDER_TYPE(this.orderType === 'takeout' ? 'takein' : 'takeout')
+		},
+		openPendingOrders() {
+			this.openOrderTab('pending')
+		},
+		openAllOrders() {
+			this.openOrderTab('all')
 		},
 		openFamilyMembers() {
 			uni.navigateTo({
@@ -342,17 +321,6 @@ export default {
 			height: 150rpx;
 			border-radius: 100%;
 		}
-
-		.badage {
-			font-family: 'Avenir Next', 'Helvetica Neue', Arial, sans-serif;
-			position: absolute;
-			bottom: 20rpx;
-			left: 0;
-			border: 2rpx solid $text-color-base;
-			padding: 2rpx 20rpx;
-			border-radius: $border-radius-lg;
-			font-size: $font-size-base;
-		}
 	}
 
 	.row {
@@ -465,11 +433,11 @@ export default {
 		flex-wrap: wrap;
 
 		.grid {
-			width: 33.3333%;
+			width: 50%;
 			display: flex;
 			flex-direction: column;
 			align-items: center;
-			padding: 20rpx;
+			padding: 24rpx 20rpx;
 
 			image {
 				width: 70rpx;
@@ -486,19 +454,4 @@ export default {
 	}
 }
 
-.list-cell-wrapper {
-	width: 100%;
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-
-	.title {
-		font-size: $font-size-lg;
-	}
-
-	.subtitle {
-		font-size: $font-size-sm;
-		color: $text-color-assist;
-	}
-}
 </style>

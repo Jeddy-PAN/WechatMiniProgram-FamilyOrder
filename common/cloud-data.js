@@ -689,6 +689,42 @@ async function listOrders() {
 	}
 }
 
+async function getOrderStats() {
+	const db = getDatabase()
+	if (!db) {
+		return {
+			total: 0,
+			pending: 0
+		}
+	}
+
+	try {
+		const _ = db.command
+		const [totalResult, pendingResult] = await Promise.all([
+			db.collection('orders')
+				.where({
+					status: _.neq('deleted')
+				})
+				.count(),
+			db.collection('orders')
+				.where({
+					status: 'pending'
+				})
+				.count()
+		])
+
+		return {
+			total: totalResult.total || 0,
+			pending: pendingResult.total || 0
+		}
+	} catch (error) {
+		return {
+			total: 0,
+			pending: 0
+		}
+	}
+}
+
 async function getOrderDetail(orderId) {
 	const db = getDatabase()
 	if (!db) {
@@ -795,6 +831,7 @@ export {
 	updateMenuProductStatus,
 	deleteMenuProduct,
 	listOrders,
+	getOrderStats,
 	getOrderDetail,
 	createOrder,
 	updateOrder,

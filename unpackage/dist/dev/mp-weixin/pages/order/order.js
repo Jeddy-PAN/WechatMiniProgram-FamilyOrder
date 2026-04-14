@@ -1,7 +1,9 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
 const common_cloudData = require("../../common/cloud-data.js");
+const common_cart = require("../../common/cart.js");
 const common_assets = require("../../common/assets.js");
+const ORDER_TAB_STORAGE_KEY = "order_tab_key";
 const TABS = [
   { key: "all", label: "全部" },
   { key: "pending", label: "待安排" },
@@ -46,9 +48,21 @@ const _sfc_main = {
     }
   },
   async onShow() {
+    this.restoreTabSelection();
     await this.loadOrders();
   },
   methods: {
+    restoreTabSelection() {
+      const targetTabKey = common_vendor.index.getStorageSync(ORDER_TAB_STORAGE_KEY);
+      if (!targetTabKey) {
+        return;
+      }
+      const targetIndex = this.tabs.findIndex((tab) => tab.key === targetTabKey);
+      if (targetIndex > -1) {
+        this.tabIndex = targetIndex;
+      }
+      common_vendor.index.removeStorageSync(ORDER_TAB_STORAGE_KEY);
+    },
     confirmAction({ title, content }) {
       return new Promise((resolve) => {
         common_vendor.index.showModal({
@@ -111,7 +125,7 @@ const _sfc_main = {
         is_single: !item.materials.length,
         materials_text: item.materials.map((material) => material.name).join(", ")
       }));
-      common_vendor.index.setStorageSync("cart", cart);
+      common_cart.syncCart(cart);
       common_vendor.index.switchTab({
         url: "/pages/index/index"
       });

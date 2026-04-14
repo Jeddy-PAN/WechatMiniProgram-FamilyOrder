@@ -1,47 +1,84 @@
-**特别声明：本项目中的展示图片归喜茶所有。**
+# 家庭点餐小程序
 
-### 源码地址
+一个基于 `uni-app + Vue 3 + Pinia + 微信云开发` 的家庭自用点餐小程序。项目最初来源于旧开源模板，现已逐步重构为面向家庭场景的点餐、成员管理、订单管理与菜品管理系统，并保留小程序端 UI 模板的整体风格。
 
-github地址: [https://github.com/tinypuppet/heytea](https://github.com/tinypuppet/heytea)
+## 项目定位
 
-gitee地址：[https://gitee.com/tinypuppet/heytea](https://gitee.com/tinypuppet/heytea)
+本项目面向家庭内部少量成员使用，核心目标不是商业外卖，而是解决“今天谁吃饭、吃什么、如何统一安排”的日常问题。
 
-uni-app插件市场地址：[https://ext.dcloud.net.cn/plugin?id=1957](https://ext.dcloud.net.cn/plugin?id=1957)
+当前业务更接近：
 
-### 简介
+- 家庭成员资料维护
+- 家庭成员用餐勾选
+- 家庭菜单管理
+- 家庭订单创建与状态流转
+- 基于微信云开发的数据存储与同步
 
-uniapp开发的一套仿喜茶GO小程序的前端模板（weapp + H5）（持续更新）。
+## 当前功能
 
-**练手项目，仅供参考。**
+- 首页：展示家庭成员列表与快捷入口
+- 点餐页：按分类浏览菜品、选择规格、加入购物车、提交订单
+- 推荐页：展示推荐菜品内容
+- 订单页：查看全部、待安排、已安排、已取消订单
+- 我的页：进入成员设置、订单管理、菜品管理等页面
+- 成员设置：维护家庭名称、成员名称、角色、头像、联系电话、口味偏好
+- 订单管理：查看订单并删除已安排订单
+- 菜品管理：新增、编辑、启用、停用、删除菜品
+- 首次进入自动注册 / 加入家庭
+- 注销自己账号并同步清理相关数据
 
-如果你喜欢这套模板，请给个star。
+## 技术栈
 
-### 个人说明
+- `uni-app`
+- `Vue 3`
+- `Pinia`
+- 微信小程序云开发
+- 微信云数据库
+- 云函数
 
-如有问题，请联系QQ或微信``327722714``。
+## 项目结构
 
-### 说明
+```text
+FoodMenu/
+├─ pages/             页面目录
+│  ├─ home/           首页
+│  ├─ index/          点餐页
+│  ├─ mart/           推荐页
+│  ├─ order/          订单页与订单详情
+│  ├─ my/             我的、成员设置、订单管理、菜品管理
+│  ├─ pay/            提交订单与备注
+│  └─ addresses/      家庭成员列表与用餐成员选择
+├─ components/        通用组件
+├─ common/            云开发、数据处理、工具函数
+├─ store/             Pinia 全局状态
+├─ api/               前端适配层与本地静态数据
+├─ cloudfunctions/    云函数源码
+├─ cloudbase/seed/    云数据库示例数据
+└─ static/            静态资源
+```
 
-本项目包含：
+## 云开发相关
 
-- 首页
-- 点单
-- 喜茶百货
-- 百货详情
-- 历史订单
-- 我的
-- 积分商城
-- 积分商城详情页
-- 我的-微信一键登录
-- 我的-成为星球会员
-- 我的-个人资料
-- 我的-钱包
-- 我的-阿喜有礼
-- 会员码
-- 任务中心
+当前项目依赖微信云开发，主要使用以下能力：
 
-### 展示效果
+- 云数据库集合：家庭、用户、家庭成员、菜品分类、菜品、订单
+- 云函数：
+  - `bootstrapUserContext`
+  - `updateMyProfile`
+  - `createOrder`
+  - `updateOrder`
+  - `manageMenuProduct`
+  - `deleteMyAccount`
+  - `getOpenid`
 
-|点单|首页|百货|订单|我的|
-|---|---|---|---|---|
-|![](https://img.cdn.aliyun.dcloud.net.cn/stream/plugin_screens/c7ab7d00-a62a-11ea-8698-3fa69385df82_0.jpg?v=1591251998)|![](https://img.cdn.aliyun.dcloud.net.cn/stream/plugin_screens/c7ab7d00-a62a-11ea-8698-3fa69385df82_1.jpg?v=1591251998)|![](https://img.cdn.aliyun.dcloud.net.cn/stream/plugin_screens/c7ab7d00-a62a-11ea-8698-3fa69385df82_2.jpg?v=1591251998)|![](https://img.cdn.aliyun.dcloud.net.cn/stream/plugin_screens/c7ab7d00-a62a-11ea-8698-3fa69385df82_3.jpg?v=1591251998)|![](https://img.cdn.aliyun.dcloud.net.cn/stream/plugin_screens/c7ab7d00-a62a-11ea-8698-3fa69385df82_4.jpg?v=1591251998)|
+初始化时可参考 `cloudbase/seed/` 下的示例数据文件。
+
+## 开发说明
+
+- 本项目当前没有接入自动化测试，主要通过微信开发者工具进行手动验证。
+- `unpackage/` 为编译产物，不应手动修改，也不建议提交。
+- 若用于你自己的小程序，请替换 `AppID`、云环境配置及相关云资源。
+
+## 项目状态
+
+该项目仍在持续整理与重构中，目标是在保留现有 UI 模板基础上，逐步清理旧模板遗留代码，并沉淀出一套适合家庭自用的小程序结构。

@@ -4,7 +4,8 @@ const store_index = require("../../store/index.js");
 const _sfc_main = {
   data() {
     return {
-      mode: "view"
+      mode: "view",
+      tempSelectedDiningMemberIds: []
     };
   },
   computed: {
@@ -18,7 +19,7 @@ const _sfc_main = {
       return this.appStore.currentMember;
     },
     selectedDiningMemberIds() {
-      return this.appStore.selectedDiningMemberIds;
+      return this.isSelectMode ? this.tempSelectedDiningMemberIds : this.appStore.selectedDiningMemberIds;
     },
     selectedDiningMembers() {
       return this.familyMembers.filter((member) => this.selectedDiningMemberIds.includes(member.id));
@@ -36,6 +37,7 @@ const _sfc_main = {
   },
   onLoad(options) {
     this.mode = options.mode === "select-dining" ? "select-dining" : "view";
+    this.tempSelectedDiningMemberIds = [...this.appStore.selectedDiningMemberIds];
   },
   onShareAppMessage() {
     return {
@@ -51,12 +53,19 @@ const _sfc_main = {
       if (!this.isSelectMode) {
         return;
       }
-      this.appStore.TOGGLE_DINING_MEMBER(member.id);
+      const exists = this.tempSelectedDiningMemberIds.includes(member.id);
+      if (exists) {
+        const nextIds = this.tempSelectedDiningMemberIds.filter((id) => id !== member.id);
+        this.tempSelectedDiningMemberIds = nextIds.length ? nextIds : [this.currentMember.id];
+        return;
+      }
+      this.tempSelectedDiningMemberIds = [...this.tempSelectedDiningMemberIds, member.id];
     },
     selectAll() {
-      this.appStore.SELECT_ALL_DINING_MEMBERS();
+      this.tempSelectedDiningMemberIds = this.familyMembers.map((item) => item.id);
     },
     finishSelection() {
+      this.appStore.SET_DINING_MEMBER_IDS(this.tempSelectedDiningMemberIds);
       common_vendor.index.navigateBack();
     }
   }

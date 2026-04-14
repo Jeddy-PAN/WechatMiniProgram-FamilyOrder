@@ -265,6 +265,7 @@ export default {
 			})
 
 			try {
+				const preservedDiningMemberIds = [...this.appStore.selectedDiningMemberIds]
 				const avatarPayload = await this.prepareAvatarPayload()
 				const context = await updateMyProfile({
 					familyName: this.form.familyName || DEFAULT_FAMILY_NAME,
@@ -279,6 +280,16 @@ export default {
 				if (!context) {
 					throw new Error('Update profile returned empty context')
 				}
+
+				const validMemberIds = Array.isArray(context.familyMembers)
+					? context.familyMembers.map(member => member.id).filter(Boolean)
+					: []
+				const nextDiningMemberIds = preservedDiningMemberIds.filter(id => validMemberIds.includes(id))
+				context.selectedDiningMemberIds = nextDiningMemberIds.length
+					? nextDiningMemberIds
+					: context.currentMemberId
+						? [context.currentMemberId]
+						: []
 
 				this.appStore.APPLY_BOOTSTRAP_CONTEXT(context)
 				this.resetForm()

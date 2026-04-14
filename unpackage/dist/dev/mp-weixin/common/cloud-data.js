@@ -569,6 +569,35 @@ async function listOrders() {
     return [];
   }
 }
+async function getOrderStats() {
+  const db = common_cloud.getDatabase();
+  if (!db) {
+    return {
+      total: 0,
+      pending: 0
+    };
+  }
+  try {
+    const _ = db.command;
+    const [totalResult, pendingResult] = await Promise.all([
+      db.collection("orders").where({
+        status: _.neq("deleted")
+      }).count(),
+      db.collection("orders").where({
+        status: "pending"
+      }).count()
+    ]);
+    return {
+      total: totalResult.total || 0,
+      pending: pendingResult.total || 0
+    };
+  } catch (error) {
+    return {
+      total: 0,
+      pending: 0
+    };
+  }
+}
 async function getOrderDetail(orderId) {
   const db = common_cloud.getDatabase();
   if (!db) {
@@ -652,6 +681,7 @@ exports.deleteMenuProduct = deleteMenuProduct;
 exports.deleteMyAccount = deleteMyAccount;
 exports.getMenuProduct = getMenuProduct;
 exports.getOrderDetail = getOrderDetail;
+exports.getOrderStats = getOrderStats;
 exports.listMenuCategories = listMenuCategories;
 exports.listMenuProducts = listMenuProducts;
 exports.listOrders = listOrders;

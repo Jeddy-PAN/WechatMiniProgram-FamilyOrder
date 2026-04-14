@@ -83,11 +83,15 @@ exports.main = async (event = {}) => {
 		throw new Error('Cancelled order cannot be updated')
 	}
 
-	if (order.status === 'done' && action === 'done') {
-		return {
-			orderId,
-			status: order.status
+	if (order.status === 'done') {
+		if (action === 'done') {
+			return {
+				orderId,
+				status: order.status
+			}
 		}
+
+		throw new Error('Completed order cannot be updated')
 	}
 
 	if (action === 'deleted') {

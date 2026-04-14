@@ -52,6 +52,7 @@
 <script>
 import { useAppStore } from '@/store'
 import { createOrder } from '@/common/cloud-data.js'
+import { restoreCart as restoreStoredCart, CART_STORAGE_KEY } from '@/common/cart.js'
 
 export default {
 	data() {
@@ -97,8 +98,7 @@ export default {
 		}
 	},
 	onShow() {
-		const cart = uni.getStorageSync('cart')
-		this.cart = Array.isArray(cart) ? cart : []
+		this.cart = restoreStoredCart()
 	},
 	methods: {
 		materialsText(item) {
@@ -152,7 +152,8 @@ export default {
 					throw new Error('订单创建失败')
 				}
 
-				uni.removeStorageSync('cart')
+				this.appStore.SET_REMARK('')
+				uni.removeStorageSync(CART_STORAGE_KEY)
 				this.cart = []
 				uni.showToast({
 					title: '订单已提交',

@@ -3,10 +3,14 @@ const common_vendor = require("../../common/vendor.js");
 const store_index = require("../../store/index.js");
 const common_cloudData = require("../../common/cloud-data.js");
 const common_assets = require("../../common/assets.js");
+const ORDER_TAB_STORAGE_KEY = "order_tab_key";
 const _sfc_main = {
   data() {
     return {
-      orders: []
+      orderStats: {
+        total: 0,
+        pending: 0
+      }
     };
   },
   computed: {
@@ -26,20 +30,35 @@ const _sfc_main = {
       return this.appStore.orderType;
     },
     activeOrders() {
-      return this.orders.filter((item) => item.status === "pending").length;
+      return this.orderStats.pending || 0;
     },
     allOrders() {
-      return this.orders.length;
+      return this.orderStats.total || 0;
     }
   },
   async onShow() {
-    this.orders = await common_cloudData.listOrders();
+    this.orderStats = await common_cloudData.getOrderStats();
   },
   methods: {
+    openOrderTab(tabKey = "all") {
+      common_vendor.index.setStorageSync(ORDER_TAB_STORAGE_KEY, tabKey);
+      common_vendor.index.switchTab({
+        url: "/pages/order/order"
+      });
+    },
     goStart() {
       common_vendor.index.switchTab({
         url: "/pages/index/index"
       });
+    },
+    toggleOrderType() {
+      this.appStore.SET_ORDER_TYPE(this.orderType === "takeout" ? "takein" : "takeout");
+    },
+    openPendingOrders() {
+      this.openOrderTab("pending");
+    },
+    openAllOrders() {
+      this.openOrderTab("all");
     },
     openFamilyMembers() {
       common_vendor.index.navigateTo({
@@ -63,14 +82,6 @@ const _sfc_main = {
     }
   }
 };
-if (!Array) {
-  const _easycom_list_cell2 = common_vendor.resolveComponent("list-cell");
-  _easycom_list_cell2();
-}
-const _easycom_list_cell = () => "../../components/list-cell/list-cell.js";
-if (!Math) {
-  _easycom_list_cell();
-}
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
     a: $options.currentMember && $options.currentMember.avatar
@@ -90,55 +101,28 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     i: common_vendor.t($options.currentMember.preferences)
   } : {}, {
     j: $options.currentMember && $options.currentMember.avatar ? $options.currentMember.avatar : "/static/images/tabbar/my.png",
-    k: common_vendor.t($options.activeOrders),
-    l: common_assets._imports_0$2,
-    m: common_vendor.t($options.familyMembers.length),
-    n: common_vendor.o((...args) => $options.openFamilyMembers && $options.openFamilyMembers(...args), "91"),
-    o: common_assets._imports_1$1,
-    p: common_vendor.t($options.orderType === "takeout" ? "打包带走" : "在家吃"),
+    k: common_assets._imports_0$2,
+    l: common_vendor.t($options.familyMembers.length),
+    m: common_vendor.o((...args) => $options.openFamilyMembers && $options.openFamilyMembers(...args), "7e"),
+    n: common_assets._imports_1$1,
+    o: common_vendor.t($options.orderType === "takeout" ? "在外" : "在家吃"),
+    p: common_vendor.o((...args) => $options.toggleOrderType && $options.toggleOrderType(...args), "06"),
     q: common_assets._imports_2$1,
     r: common_vendor.t($options.activeOrders),
-    s: common_assets._imports_3$1,
-    t: common_vendor.t($options.allOrders),
-    v: common_vendor.o((...args) => $options.openOrders && $options.openOrders(...args), "d6"),
-    w: common_assets._imports_4$1,
-    x: common_vendor.o((...args) => $options.goStart && $options.goStart(...args), "ce"),
-    y: common_vendor.o((...args) => $options.openRecommend && $options.openRecommend(...args), "45"),
+    s: common_vendor.o((...args) => $options.openPendingOrders && $options.openPendingOrders(...args), "34"),
+    t: common_assets._imports_3$1,
+    v: common_vendor.t($options.allOrders),
+    w: common_vendor.o((...args) => $options.openAllOrders && $options.openAllOrders(...args), "dd"),
+    x: common_assets._imports_4$1,
+    y: common_vendor.o((...args) => $options.goStart && $options.goStart(...args), "32"),
     z: common_assets._imports_5,
-    A: common_vendor.o((...args) => $options.goStart && $options.goStart(...args), "4a"),
+    A: common_vendor.o((...args) => $options.openInfo && $options.openInfo(...args), "b8"),
     B: common_assets._imports_6,
-    C: common_vendor.o((...args) => $options.goStart && $options.goStart(...args), "8c"),
+    C: common_vendor.o((...args) => $options.openFamilyMembers && $options.openFamilyMembers(...args), "8e"),
     D: common_assets._imports_7,
-    E: common_vendor.o((...args) => $options.goStart && $options.goStart(...args), "67"),
+    E: common_vendor.o((...args) => $options.openOrders && $options.openOrders(...args), "59"),
     F: common_assets._imports_8,
-    G: common_vendor.o((...args) => $options.goStart && $options.goStart(...args), "1d"),
-    H: common_assets._imports_9,
-    I: common_vendor.o((...args) => $options.openFamilyMembers && $options.openFamilyMembers(...args), "a9"),
-    J: common_assets._imports_10,
-    K: common_vendor.o((...args) => $options.openOrders && $options.openOrders(...args), "06"),
-    L: common_vendor.t($options.currentMember ? $options.currentMember.name : "微信用户"),
-    M: common_vendor.o($options.openInfo, "b2"),
-    N: common_vendor.p({
-      hover: true,
-      arrow: true
-    }),
-    O: common_vendor.o($options.openFamilyMembers, "af"),
-    P: common_vendor.p({
-      hover: true,
-      arrow: true
-    }),
-    Q: common_vendor.o($options.openOrders, "3f"),
-    R: common_vendor.p({
-      hover: true,
-      arrow: true
-    })
-  }, {}, {
-    U: common_vendor.o($options.openRecommend, "13"),
-    V: common_vendor.p({
-      hover: true,
-      arrow: true,
-      last: true
-    })
+    G: common_vendor.o((...args) => $options.openRecommend && $options.openRecommend(...args), "d0")
   });
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-2f1ef635"]]);

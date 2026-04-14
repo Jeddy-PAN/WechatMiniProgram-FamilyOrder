@@ -31,23 +31,54 @@ export default {
 	},
 	onShow() {
 		this.remark = useAppStore().remark
-		this.remarks.forEach(item => {
-			item.active = item.label === this.remark ? 1 : 0
-		})
+		this.syncRemarkTags()
 	},
 	methods: {
-		choose(index) {
+		syncRemarkTags() {
 			this.remarks.forEach(item => {
-				item.active = 0
+				item.active = this.remark.includes(item.label) ? 1 : 0
 			})
-			this.remarks[index].active = 1
-			this.remark = this.remarks[index].label
+		},
+		removeRemarkLabel(label) {
+			const escapedLabel = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+			const patterns = [
+				new RegExp(`(^|[，,；;、\\s]+)${escapedLabel}(?=$|[，,；;、\\s]+)`, 'g'),
+				new RegExp(escapedLabel, 'g')
+			]
+
+			let nextRemark = this.remark
+			patterns.forEach(pattern => {
+				nextRemark = nextRemark.replace(pattern, ' ')
+			})
+
+			return nextRemark
+				.replace(/[，,；;、\s]+/g, '，')
+				.replace(/^，+|，+$/g, '')
+				.trim()
+		},
+		choose(index) {
+			const current = this.remarks[index]
+			if (!current) {
+				return
+			}
+
+			if (current.active) {
+				this.remark = this.removeRemarkLabel(current.label)
+				this.syncRemarkTags()
+				return
+			}
+
+			const trimmedRemark = this.remark.trim()
+			this.remark = trimmedRemark ? `${trimmedRemark}，${current.label}` : current.label
+			this.syncRemarkTags()
 		},
 		handleTextareaInput(e) {
+			this.remark = e.detail.value
+			this.syncRemarkTags()
 			if (e.detail.value.length >= 50) {
 				uni.showToast({
 					icon: 'none',
-					title: 'Max 50 chars'
+					title: '最多输入50个字'
 				})
 			}
 		},

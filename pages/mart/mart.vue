@@ -34,6 +34,7 @@
 </template>
 
 <script>
+import { restoreCart as restoreStoredCart, syncCart as syncStoredCart, addToCart, minusFromCart, clearCart as createEmptyCart } from '@/common/cart.js'
 import ProductModal from '../index/components/product-modal/product-modal.vue'
 import CartBar from '../index/components/cartbar/cartbar.vue'
 
@@ -59,16 +60,39 @@ export default {
 		this.restoreCart()
 	},
 	methods: {
+		getTodayKey() {
+			const now = new Date()
+			const year = now.getFullYear()
+			const month = `${now.getMonth() + 1}`.padStart(2, '0')
+			const day = `${now.getDate()}`.padStart(2, '0')
+			return `${year}-${month}-${day}`
+		},
+		createSeed(text = '') {
+			let hash = 0
+			for (let index = 0; index < text.length; index += 1) {
+				hash = (hash * 131 + text.charCodeAt(index)) % 2147483647
+			}
+			return hash
+		},
 		async loadRecommendList() {
 			const categories = await this.$api('categories')
-			this.recommendList = categories.reduce((acc, category) => acc.concat(category.products.slice(0, 2)), []).slice(0, 6)
+			const dateKey = this.getTodayKey()
+			const products = categories.reduce((acc, category) => acc.concat(category.products || []), [])
+			this.recommendList = products
+				.filter(product => product && product.id)
+				.map((product, index) => ({
+					product,
+					seed: this.createSeed(`${dateKey}-${product.id}-${index}`)
+				}))
+				.sort((a, b) => a.seed - b.seed)
+				.slice(0, 6)
+				.map(item => item.product)
 		},
 		restoreCart() {
-			const cart = uni.getStorageSync('cart')
-			this.cart = Array.isArray(cart) ? cart : []
+			this.cart = restoreStoredCart()
 		},
 		syncCart() {
-			uni.setStorageSync('cart', this.cart)
+			this.cart = syncStoredCart(this.cart)
 		},
 		getProductImage(product) {
 			if (product.images && product.images.length) {
@@ -96,29 +120,13 @@ export default {
 			this.showProductDetailModal(product)
 		},
 		handleAddToCart(product) {
-			const index = this.cart.findIndex(item => {
-				if (!product.is_single) {
-					return item.id === product.id && item.materials_text === product.materials_text
-				}
-				return item.id === product.id
-			})
-
-			if (index > -1) {
-				this.cart[index].number += product.number || 1
-				this.syncCart()
-				return
+			const nextProduct = {
+				...product,
+				images: product.images && product.images.length
+					? product.images
+					: [{ url: this.getProductImage(product) }]
 			}
-
-			this.cart.push({
-				id: product.id,
-				cate_id: product.category_id,
-				name: product.name,
-				price: product.price,
-				number: product.number || 1,
-				image: this.getProductImage(product),
-				is_single: product.is_single,
-				materials_text: product.materials_text || ''
-			})
+			this.cart = addToCart(this.cart, nextProduct)
 			this.syncCart()
 		},
 		handleAddToCartInModal(product) {
@@ -130,22 +138,11 @@ export default {
 			})
 		},
 		handleMinusFromCart(product) {
-			let index
-			if (product.is_single) {
-				index = this.cart.findIndex(item => item.id === product.id)
-			} else {
-				index = this.cart.findIndex(item => item.id === product.id && item.materials_text === product.materials_text)
-			}
-
-			if (index < 0) return
-			this.cart[index].number -= 1
-			if (this.cart[index].number <= 0) {
-				this.cart.splice(index, 1)
-			}
+			this.cart = minusFromCart(this.cart, product)
 			this.syncCart()
 		},
 		clearCart() {
-			this.cart = []
+			this.cart = createEmptyCart()
 			this.syncCart()
 		},
 		productSummary(product) {

@@ -86,13 +86,15 @@
 
 <script>
 import { getOrderDetail, updateOrder } from '@/common/cloud-data.js'
+import { syncCart as syncStoredCart } from '@/common/cart.js'
 
 export default {
 	data() {
 		return {
 			orderId: '',
 			order: {},
-			submitting: false
+			submitting: false,
+			hasInitialized: false
 		}
 	},
 	computed: {
@@ -148,8 +150,13 @@ export default {
 	onLoad(options) {
 		this.orderId = options.id
 		this.loadOrder()
+		this.hasInitialized = true
 	},
 	onShow() {
+		if (!this.hasInitialized) {
+			return
+		}
+
 		if (this.orderId) {
 			this.loadOrder()
 		}
@@ -220,7 +227,7 @@ export default {
 				materials_text: item.materials.map(material => material.name).join(', ')
 			}))
 
-			uni.setStorageSync('cart', cart)
+			syncStoredCart(cart)
 			uni.switchTab({
 				url: '/pages/index/index'
 			})

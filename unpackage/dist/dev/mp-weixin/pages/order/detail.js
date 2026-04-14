@@ -1,13 +1,15 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
 const common_cloudData = require("../../common/cloud-data.js");
+const common_cart = require("../../common/cart.js");
 const common_assets = require("../../common/assets.js");
 const _sfc_main = {
   data() {
     return {
       orderId: "",
       order: {},
-      submitting: false
+      submitting: false,
+      hasInitialized: false
     };
   },
   computed: {
@@ -57,8 +59,12 @@ const _sfc_main = {
   onLoad(options) {
     this.orderId = options.id;
     this.loadOrder();
+    this.hasInitialized = true;
   },
   onShow() {
+    if (!this.hasInitialized) {
+      return;
+    }
     if (this.orderId) {
       this.loadOrder();
     }
@@ -125,7 +131,7 @@ const _sfc_main = {
         is_single: !item.materials.length,
         materials_text: item.materials.map((material) => material.name).join(", ")
       }));
-      common_vendor.index.setStorageSync("cart", cart);
+      common_cart.syncCart(cart);
       common_vendor.index.switchTab({
         url: "/pages/index/index"
       });
@@ -144,12 +150,12 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
     a: $options.canReorder
   }, $options.canReorder ? {
-    b: common_assets._imports_0$4,
+    b: common_assets._imports_0$3,
     c: common_vendor.o((...args) => $options.reorder && $options.reorder(...args), "66")
   } : {}, {
     d: $data.order.id
   }, $data.order.id ? common_vendor.e({
-    e: common_assets._imports_1$2,
+    e: common_assets._imports_1$3,
     f: common_vendor.t($data.order.statusText),
     g: common_vendor.t($options.statusDescription),
     h: common_vendor.n($options.statusClass),

@@ -93,6 +93,9 @@
 
 <script>
 import { listOrders, updateOrder } from '@/common/cloud-data.js'
+import { syncCart as syncStoredCart } from '@/common/cart.js'
+
+const ORDER_TAB_STORAGE_KEY = 'order_tab_key'
 
 const TABS = [
 	{ key: 'all', label: '全部' },
@@ -143,9 +146,23 @@ export default {
 		}
 	},
 	async onShow() {
+		this.restoreTabSelection()
 		await this.loadOrders()
 	},
 	methods: {
+		restoreTabSelection() {
+			const targetTabKey = uni.getStorageSync(ORDER_TAB_STORAGE_KEY)
+			if (!targetTabKey) {
+				return
+			}
+
+			const targetIndex = this.tabs.findIndex(tab => tab.key === targetTabKey)
+			if (targetIndex > -1) {
+				this.tabIndex = targetIndex
+			}
+
+			uni.removeStorageSync(ORDER_TAB_STORAGE_KEY)
+		},
 		confirmAction({ title, content }) {
 			return new Promise(resolve => {
 				uni.showModal({
@@ -214,7 +231,7 @@ export default {
 				materials_text: item.materials.map(material => material.name).join(', ')
 			}))
 
-			uni.setStorageSync('cart', cart)
+			syncStoredCart(cart)
 			uni.switchTab({
 				url: '/pages/index/index'
 			})

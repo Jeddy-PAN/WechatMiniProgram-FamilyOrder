@@ -1,6 +1,7 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
 const store_index = require("../../store/index.js");
+const common_cart = require("../../common/cart.js");
 const common_assets = require("../../common/assets.js");
 const Actions = () => "./components/actions/actions.js";
 const ProductModal = () => "./components/product-modal/product-modal.js";
@@ -23,7 +24,8 @@ const _sfc_main = {
       ads: ["/static/images/home/home_pic_meal1.jpg", "/static/images/home/home_pic_meal2.jpg", "/static/images/home/home_pic_meal3.jpg"],
       productModalVisible: false,
       productsScrollTop: 0,
-      showSearch: false
+      showSearch: false,
+      hasInitialized: false
     };
   },
   computed: {
@@ -56,9 +58,12 @@ const _sfc_main = {
     this.notices = await this.$api("notices");
     await this.loadCategories();
     this.restoreCart();
-    this.$nextTick(() => this.calcSize());
+    this.hasInitialized = true;
   },
   async onShow() {
+    if (!this.hasInitialized) {
+      return;
+    }
     await this.loadCategories();
     this.restoreCart();
   },
@@ -75,11 +80,10 @@ const _sfc_main = {
       this.$nextTick(() => this.calcSize());
     },
     restoreCart() {
-      const cart = common_vendor.index.getStorageSync("cart");
-      this.cart = Array.isArray(cart) ? cart : [];
+      this.cart = common_cart.restoreCart();
     },
     syncCart() {
-      common_vendor.index.setStorageSync("cart", this.cart);
+      this.cart = common_cart.syncCart(this.cart);
     },
     selectDiningMembers() {
       common_vendor.index.navigateTo({
@@ -90,42 +94,11 @@ const _sfc_main = {
       this.appStore.SET_ORDER_TYPE(type);
     },
     handleAddToCart(product) {
-      const index = this.cart.findIndex((item) => {
-        if (!product.is_single) {
-          return item.id === product.id && item.materials_text === product.materials_text;
-        }
-        return item.id === product.id;
-      });
-      if (index > -1) {
-        this.cart[index].number += product.number || 1;
-        this.syncCart();
-        return;
-      }
-      this.cart.push({
-        id: product.id,
-        cate_id: product.category_id,
-        name: product.name,
-        price: product.price,
-        number: product.number || 1,
-        image: product.images[0].url,
-        is_single: product.is_single,
-        materials_text: product.materials_text || ""
-      });
+      this.cart = common_cart.addToCart(this.cart, product);
       this.syncCart();
     },
     handleMinusFromCart(product) {
-      let index;
-      if (product.is_single) {
-        index = this.cart.findIndex((item) => item.id === product.id);
-      } else {
-        index = this.cart.findIndex((item) => item.id === product.id && item.materials_text === product.materials_text);
-      }
-      if (index < 0)
-        return;
-      this.cart[index].number -= 1;
-      if (this.cart[index].number <= 0) {
-        this.cart.splice(index, 1);
-      }
+      this.cart = common_cart.minusFromCart(this.cart, product);
       this.syncCart();
     },
     showProductDetailModal(product) {
@@ -141,7 +114,7 @@ const _sfc_main = {
       this.product = {};
     },
     clearCart() {
-      this.cart = [];
+      this.cart = common_cart.clearCart();
       this.syncCart();
     },
     productSummary(product) {
@@ -170,28 +143,26 @@ const _sfc_main = {
       }
     },
     calcSize() {
-      let height = 0;
-      const adsView = common_vendor.index.createSelectorQuery().select("#ads");
-      adsView.fields(
-        {
-          size: true
-        },
-        (data) => {
-          height += Math.floor(data.height);
-        }
-      ).exec();
+      if (!this.categories.length) {
+        return;
+      }
+      const query = common_vendor.index.createSelectorQuery().in(this);
+      query.select("#ads").boundingClientRect();
       this.categories.forEach((item) => {
-        const view = common_vendor.index.createSelectorQuery().select(`#products-${item.id}`);
-        view.fields(
-          {
-            size: true
-          },
-          (data) => {
-            item.top = height;
-            height += Math.floor(data.height);
-            item.bottom = height;
-          }
-        ).exec();
+        query.select(`#products-${item.id}`).boundingClientRect();
+      });
+      query.exec((rects) => {
+        if (!Array.isArray(rects) || !rects.length) {
+          return;
+        }
+        let height = Math.floor(rects[0] && rects[0].height || 0);
+        this.categories.forEach((item, index) => {
+          const rect = rects[index + 1];
+          const sectionHeight = Math.floor(rect && rect.height || 0);
+          this.$set(item, "top", height);
+          height += sectionHeight;
+          this.$set(item, "bottom", height);
+        });
       });
     },
     pay() {
@@ -225,7 +196,7 @@ if (!Array) {
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return {
-    a: common_assets._imports_0$3,
+    a: common_assets._imports_1$2,
     b: common_vendor.o(($event) => $data.showSearch = true, "e7"),
     c: $options.orderType === "takein" ? "/static/images/common/star_normal.png" : "/static/images/order/order_icon_address.png",
     d: common_vendor.t($options.diningSummary),

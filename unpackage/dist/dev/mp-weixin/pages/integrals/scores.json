@@ -1,8 +1,0 @@
-{
-  "navigationBarTitleText": "积分明细",
-  "disableScroll": true,
-  "usingComponents": {
-    "list-cell": "../../components/list-cell/list-cell",
-    "nomore": "../../components/nomore/nomore"
-  }
-}
