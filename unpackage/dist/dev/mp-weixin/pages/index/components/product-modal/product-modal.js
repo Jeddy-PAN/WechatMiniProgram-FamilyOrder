@@ -166,9 +166,9 @@ if (!Math) {
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
-    a: common_assets._imports_0$4,
-    b: common_assets._imports_1$4,
-    c: common_vendor.o(($event) => _ctx.$emit("cancel"), "e1"),
+    a: common_assets._imports_0$3,
+    b: common_assets._imports_1$5,
+    c: common_vendor.o(($event) => _ctx.$emit("cancel"), "bd"),
     d: common_vendor.f($data.productData.images, (image, index, i0) => {
       return {
         a: image.url,
@@ -206,12 +206,12 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     k: common_vendor.t($options.modalSummary),
     l: common_vendor.t($options.selectedMaterials),
     m: $options.selectedMaterials,
-    n: common_vendor.o($options.add, "ec"),
-    o: common_vendor.o($options.minus, "92"),
+    n: common_vendor.o($options.add, "34"),
+    o: common_vendor.o($options.minus, "6a"),
     p: common_vendor.p({
       number: $data.productData.number
     }),
-    q: common_vendor.o((...args) => $options.addToCart && $options.addToCart(...args), "42"),
+    q: common_vendor.o((...args) => $options.addToCart && $options.addToCart(...args), "4c"),
     r: !$data.productData.is_single ? "250rpx" : "200rpx",
     s: common_vendor.p({
       show: $props.visible,

@@ -434,44 +434,44 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     b: common_vendor.t($options.categoryName || "请选择分类"),
     c: $data.categories,
     d: $options.categoryIndex,
-    e: common_vendor.o((...args) => $options.handleCategoryChange && $options.handleCategoryChange(...args), "81"),
+    e: common_vendor.o((...args) => $options.handleCategoryChange && $options.handleCategoryChange(...args), "c0"),
     f: common_vendor.p({
       ["line-right"]: true,
       padding: "28rpx 0"
     }),
     g: $data.form.name,
-    h: common_vendor.o(($event) => $data.form.name = $event.detail.value, "33"),
+    h: common_vendor.o(($event) => $data.form.name = $event.detail.value, "6e"),
     i: common_vendor.p({
       ["line-right"]: true,
       padding: "28rpx 0"
     }),
     j: $data.form.description,
-    k: common_vendor.o(($event) => $data.form.description = $event.detail.value, "df"),
+    k: common_vendor.o(($event) => $data.form.description = $event.detail.value, "0c"),
     l: common_vendor.p({
       ["line-right"]: true,
       padding: "28rpx 0"
     }),
     m: $data.form.sort,
-    n: common_vendor.o(($event) => $data.form.sort = $event.detail.value, "37"),
+    n: common_vendor.o(($event) => $data.form.sort = $event.detail.value, "5d"),
     o: common_vendor.p({
       ["line-right"]: true,
       padding: "28rpx 0"
     }),
     p: $data.form.status === "enabled",
-    q: common_vendor.o((...args) => $options.handleStatusChange && $options.handleStatusChange(...args), "09"),
+    q: common_vendor.o((...args) => $options.handleStatusChange && $options.handleStatusChange(...args), "3a"),
     r: common_vendor.p({
       last: true,
       padding: "28rpx 0"
     }),
     s: $options.coverPreview,
-    t: common_vendor.o((...args) => $options.chooseCoverImage && $options.chooseCoverImage(...args), "4a"),
-    v: common_vendor.o((...args) => $options.resetCoverImage && $options.resetCoverImage(...args), "d8"),
+    t: common_vendor.o((...args) => $options.chooseCoverImage && $options.chooseCoverImage(...args), "bb"),
+    v: common_vendor.o((...args) => $options.resetCoverImage && $options.resetCoverImage(...args), "fd"),
     w: $data.form.recipeText,
-    x: common_vendor.o(($event) => $data.form.recipeText = $event.detail.value, "f7"),
-    y: common_vendor.o((...args) => $options.addTag && $options.addTag(...args), "dd"),
+    x: common_vendor.o(($event) => $data.form.recipeText = $event.detail.value, "08"),
+    y: common_vendor.o((...args) => $options.addTag && $options.addTag(...args), "51"),
     z: $data.tagInput,
-    A: common_vendor.o(($event) => $data.tagInput = $event.detail.value, "9b"),
-    B: common_vendor.o((...args) => $options.addTag && $options.addTag(...args), "d4"),
+    A: common_vendor.o(($event) => $data.tagInput = $event.detail.value, "40"),
+    B: common_vendor.o((...args) => $options.addTag && $options.addTag(...args), "59"),
     C: $data.form.tags.length
   }, $data.form.tags.length ? {
     D: common_vendor.f($data.form.tags, (tag, index, i0) => {
@@ -482,7 +482,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       };
     })
   } : {}, {
-    E: common_vendor.o((...args) => $options.addOptionGroup && $options.addOptionGroup(...args), "84"),
+    E: common_vendor.o((...args) => $options.addOptionGroup && $options.addOptionGroup(...args), "76"),
     F: !$data.form.optionGroups.length
   }, !$data.form.optionGroups.length ? {} : {}, {
     G: common_vendor.f($data.form.optionGroups, (group, groupIndex, i0) => {
@@ -513,7 +513,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       });
     }),
     H: $data.saving,
-    I: common_vendor.o((...args) => $options.save && $options.save(...args), "f4")
+    I: common_vendor.o((...args) => $options.save && $options.save(...args), "4b")
   });
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-07973b2e"]]);

@@ -154,16 +154,16 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       text: "暂时没有更多推荐了，去点餐页看看完整菜单吧",
       visible: true
     }),
-    c: common_vendor.o($options.closeProductDetailModal, "b7"),
-    d: common_vendor.o($options.handleAddToCartInModal, "e5"),
+    c: common_vendor.o($options.closeProductDetailModal, "e2"),
+    d: common_vendor.o($options.handleAddToCartInModal, "70"),
     e: common_vendor.p({
       product: $data.product,
       visible: $data.productModalVisible
     }),
-    f: common_vendor.o($options.handleAddToCart, "c7"),
-    g: common_vendor.o($options.handleMinusFromCart, "e8"),
-    h: common_vendor.o($options.clearCart, "0f"),
-    i: common_vendor.o($options.pay, "95"),
+    f: common_vendor.o($options.handleAddToCart, "0d"),
+    g: common_vendor.o($options.handleMinusFromCart, "83"),
+    h: common_vendor.o($options.clearCart, "2c"),
+    i: common_vendor.o($options.pay, "f4"),
     j: common_vendor.p({
       cart: $data.cart
     })

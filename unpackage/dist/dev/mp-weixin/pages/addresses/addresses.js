@@ -108,8 +108,8 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     f: $options.isSelectMode
   }, $options.isSelectMode ? {
-    g: common_vendor.o((...args) => $options.selectAll && $options.selectAll(...args), "1b"),
-    h: common_vendor.o((...args) => $options.finishSelection && $options.finishSelection(...args), "73")
+    g: common_vendor.o((...args) => $options.selectAll && $options.selectAll(...args), "c1"),
+    h: common_vendor.o((...args) => $options.finishSelection && $options.finishSelection(...args), "70")
   } : {});
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-3b8a8cc4"]]);

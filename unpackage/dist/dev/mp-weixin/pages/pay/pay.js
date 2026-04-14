@@ -123,7 +123,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return {
     a: common_vendor.t($options.diningCountText),
     b: common_vendor.t($options.diningNamesText),
-    c: common_vendor.o((...args) => $options.chooseDiningMembers && $options.chooseDiningMembers(...args), "8b"),
+    c: common_vendor.o((...args) => $options.chooseDiningMembers && $options.chooseDiningMembers(...args), "00"),
     d: common_vendor.t($options.modeText),
     e: common_vendor.t($options.cartNum),
     f: common_vendor.f($data.cart, (item, index, i0) => {
@@ -138,12 +138,12 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       });
     }),
     g: common_vendor.t($options.remark || "写一下口味和特殊要求"),
-    h: common_vendor.o((...args) => $options.goRemark && $options.goRemark(...args), "32"),
+    h: common_vendor.o((...args) => $options.goRemark && $options.goRemark(...args), "c8"),
     i: common_vendor.t($options.cartNum),
     j: common_vendor.t($options.preferencesText),
     k: common_vendor.t($options.cartNum),
     l: $data.submitting,
-    m: common_vendor.o((...args) => $options.submitOrder && $options.submitOrder(...args), "40")
+    m: common_vendor.o((...args) => $options.submitOrder && $options.submitOrder(...args), "f1")
   };
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-3a7adb9e"]]);

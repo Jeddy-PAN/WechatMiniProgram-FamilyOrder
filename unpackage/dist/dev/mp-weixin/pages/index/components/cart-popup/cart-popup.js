@@ -62,8 +62,8 @@ if (!Math) {
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return {
     a: common_vendor.t($options.orderType === "takeout" ? "打包带走" : "在家吃"),
-    b: common_assets._imports_0$6,
-    c: common_vendor.o((...args) => $options.clear && $options.clear(...args), "25"),
+    b: common_assets._imports_0$5,
+    c: common_vendor.o((...args) => $options.clear && $options.clear(...args), "24"),
     d: common_vendor.f($props.cart, (item, index, i0) => {
       return common_vendor.e({
         a: item.image,
@@ -82,7 +82,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       });
     }),
     e: common_vendor.sr("popup", "3a553661-0"),
-    f: common_vendor.o($options.change, "eb"),
+    f: common_vendor.o($options.change, "7f"),
     g: common_vendor.p({
       type: "bottom"
     })

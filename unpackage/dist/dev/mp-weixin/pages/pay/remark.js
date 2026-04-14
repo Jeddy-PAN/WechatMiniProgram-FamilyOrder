@@ -78,7 +78,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     b: common_vendor.o([($event) => $data.remark = $event.detail.value, (...args) => $options.handleTextareaInput && $options.handleTextareaInput(...args)], "1d"),
     c: $data.remark,
     d: common_vendor.t($data.remark.length),
-    e: common_vendor.o((...args) => $options.submit && $options.submit(...args), "98")
+    e: common_vendor.o((...args) => $options.submit && $options.submit(...args), "51")
   };
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render]]);

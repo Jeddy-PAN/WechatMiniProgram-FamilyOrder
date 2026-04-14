@@ -270,25 +270,25 @@ if (!Math) {
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
-    a: common_assets._imports_0$7,
-    b: common_vendor.o((...args) => $options.hide && $options.hide(...args), "f0"),
-    c: common_assets._imports_1$2,
+    a: common_assets._imports_0$6,
+    b: common_vendor.o((...args) => $options.hide && $options.hide(...args), "ce"),
+    c: common_assets._imports_1$3,
     d: $data.inputFocus,
     e: common_vendor.o([($event) => $data.keyword = $event.detail.value, (...args) => $options.handleKeywordInput && $options.handleKeywordInput(...args)], "b0"),
-    f: common_vendor.o((...args) => $options.submitSearch && $options.submitSearch(...args), "ca"),
+    f: common_vendor.o((...args) => $options.submitSearch && $options.submitSearch(...args), "67"),
     g: $data.keyword,
     h: $data.keyword
   }, $data.keyword ? {
     i: common_assets._imports_2$3,
-    j: common_vendor.o((...args) => $options.clear && $options.clear(...args), "91")
+    j: common_vendor.o((...args) => $options.clear && $options.clear(...args), "53")
   } : {}, {
-    k: common_vendor.o((...args) => $options.submitSearch && $options.submitSearch(...args), "49"),
+    k: common_vendor.o((...args) => $options.submitSearch && $options.submitSearch(...args), "17"),
     l: $options.showRecommendSections
   }, $options.showRecommendSections ? common_vendor.e({
     m: $options.displayHistorySearch.length
   }, $options.displayHistorySearch.length ? {
-    n: common_assets._imports_0$6,
-    o: common_vendor.o((...args) => $options.confirmClearHistory && $options.confirmClearHistory(...args), "91"),
+    n: common_assets._imports_0$5,
+    o: common_vendor.o((...args) => $options.confirmClearHistory && $options.confirmClearHistory(...args), "41"),
     p: common_vendor.f($options.displayHistorySearch, (item, index, i0) => {
       return {
         a: common_vendor.t(item.productName),

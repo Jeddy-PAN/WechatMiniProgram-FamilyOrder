@@ -101,28 +101,28 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     i: common_vendor.t($options.currentMember.preferences)
   } : {}, {
     j: $options.currentMember && $options.currentMember.avatar ? $options.currentMember.avatar : "/static/images/tabbar/my.png",
-    k: common_assets._imports_0$2,
+    k: common_assets._imports_0$1,
     l: common_vendor.t($options.familyMembers.length),
-    m: common_vendor.o((...args) => $options.openFamilyMembers && $options.openFamilyMembers(...args), "7e"),
-    n: common_assets._imports_1$1,
+    m: common_vendor.o((...args) => $options.openFamilyMembers && $options.openFamilyMembers(...args), "38"),
+    n: common_assets._imports_1$2,
     o: common_vendor.t($options.orderType === "takeout" ? "在外" : "在家吃"),
-    p: common_vendor.o((...args) => $options.toggleOrderType && $options.toggleOrderType(...args), "06"),
+    p: common_vendor.o((...args) => $options.toggleOrderType && $options.toggleOrderType(...args), "e7"),
     q: common_assets._imports_2$1,
     r: common_vendor.t($options.activeOrders),
-    s: common_vendor.o((...args) => $options.openPendingOrders && $options.openPendingOrders(...args), "34"),
+    s: common_vendor.o((...args) => $options.openPendingOrders && $options.openPendingOrders(...args), "19"),
     t: common_assets._imports_3$1,
     v: common_vendor.t($options.allOrders),
-    w: common_vendor.o((...args) => $options.openAllOrders && $options.openAllOrders(...args), "dd"),
+    w: common_vendor.o((...args) => $options.openAllOrders && $options.openAllOrders(...args), "92"),
     x: common_assets._imports_4$1,
-    y: common_vendor.o((...args) => $options.goStart && $options.goStart(...args), "32"),
+    y: common_vendor.o((...args) => $options.goStart && $options.goStart(...args), "8b"),
     z: common_assets._imports_5,
-    A: common_vendor.o((...args) => $options.openInfo && $options.openInfo(...args), "b8"),
+    A: common_vendor.o((...args) => $options.openInfo && $options.openInfo(...args), "59"),
     B: common_assets._imports_6,
-    C: common_vendor.o((...args) => $options.openFamilyMembers && $options.openFamilyMembers(...args), "8e"),
+    C: common_vendor.o((...args) => $options.openFamilyMembers && $options.openFamilyMembers(...args), "a6"),
     D: common_assets._imports_7,
-    E: common_vendor.o((...args) => $options.openOrders && $options.openOrders(...args), "59"),
+    E: common_vendor.o((...args) => $options.openOrders && $options.openOrders(...args), "cb"),
     F: common_assets._imports_8,
-    G: common_vendor.o((...args) => $options.openRecommend && $options.openRecommend(...args), "d0")
+    G: common_vendor.o((...args) => $options.openRecommend && $options.openRecommend(...args), "35")
   });
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-2f1ef635"]]);

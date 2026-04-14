@@ -266,63 +266,63 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     a: $options.avatarUrl,
     b: common_vendor.t($options.displayName),
     c: $data.form.familyName,
-    d: common_vendor.o(($event) => $data.form.familyName = $event.detail.value, "6d"),
+    d: common_vendor.o(($event) => $data.form.familyName = $event.detail.value, "f8"),
     e: common_vendor.p({
       ["line-right"]: true,
       padding: "30rpx"
     }),
     f: $options.avatarUrl,
-    g: common_vendor.o($options.openAvatarDialog, "a5"),
+    g: common_vendor.o($options.openAvatarDialog, "95"),
     h: common_vendor.p({
       ["line-right"]: true,
       padding: "30rpx"
     }),
     i: common_vendor.t($data.form.name || "微信用户"),
-    j: common_vendor.o($options.openNicknameDialog, "12"),
+    j: common_vendor.o($options.openNicknameDialog, "02"),
     k: common_vendor.p({
       ["line-right"]: true,
       padding: "30rpx"
     }),
     l: $data.form.role,
-    m: common_vendor.o(($event) => $data.form.role = $event.detail.value, "fb"),
+    m: common_vendor.o(($event) => $data.form.role = $event.detail.value, "83"),
     n: common_vendor.p({
       ["line-right"]: true,
       padding: "30rpx"
     }),
     o: $data.form.phone,
-    p: common_vendor.o(($event) => $data.form.phone = $event.detail.value, "85"),
+    p: common_vendor.o(($event) => $data.form.phone = $event.detail.value, "e3"),
     q: common_vendor.p({
       ["line-right"]: true,
       padding: "30rpx"
     }),
     r: $data.form.preferences,
-    s: common_vendor.o(($event) => $data.form.preferences = $event.detail.value, "b9"),
+    s: common_vendor.o(($event) => $data.form.preferences = $event.detail.value, "b6"),
     t: common_vendor.p({
       ["line-right"]: true,
       padding: "30rpx",
       last: true
     }),
-    v: common_vendor.o((...args) => $options.save && $options.save(...args), "f7"),
-    w: common_vendor.o((...args) => $options.confirmDeleteAccount && $options.confirmDeleteAccount(...args), "ad"),
+    v: common_vendor.o((...args) => $options.save && $options.save(...args), "2e"),
+    w: common_vendor.o((...args) => $options.confirmDeleteAccount && $options.confirmDeleteAccount(...args), "3d"),
     x: $data.avatarDialogVisible
   }, $data.avatarDialogVisible ? {
-    y: common_vendor.o((...args) => $options.onChooseAvatar && $options.onChooseAvatar(...args), "d3"),
-    z: common_vendor.o((...args) => $options.chooseLocalAvatar && $options.chooseLocalAvatar(...args), "34"),
-    A: common_vendor.o((...args) => $options.closeAvatarDialog && $options.closeAvatarDialog(...args), "24"),
+    y: common_vendor.o((...args) => $options.onChooseAvatar && $options.onChooseAvatar(...args), "72"),
+    z: common_vendor.o((...args) => $options.chooseLocalAvatar && $options.chooseLocalAvatar(...args), "49"),
+    A: common_vendor.o((...args) => $options.closeAvatarDialog && $options.closeAvatarDialog(...args), "70"),
     B: common_vendor.o(() => {
-    }, "70"),
-    C: common_vendor.o((...args) => $options.closeAvatarDialog && $options.closeAvatarDialog(...args), "22")
+    }, "02"),
+    C: common_vendor.o((...args) => $options.closeAvatarDialog && $options.closeAvatarDialog(...args), "14")
   } : {}, {
     D: $data.nicknameDialogVisible
   }, $data.nicknameDialogVisible ? {
-    E: common_vendor.o((...args) => $options.useWechatNickname && $options.useWechatNickname(...args), "0e"),
+    E: common_vendor.o((...args) => $options.useWechatNickname && $options.useWechatNickname(...args), "c8"),
     F: $data.nicknameDraft,
-    G: common_vendor.o((...args) => $options.handleNicknameInput && $options.handleNicknameInput(...args), "ad"),
-    H: common_vendor.o((...args) => $options.closeNicknameDialog && $options.closeNicknameDialog(...args), "eb"),
-    I: common_vendor.o((...args) => $options.confirmNickname && $options.confirmNickname(...args), "b1"),
+    G: common_vendor.o((...args) => $options.handleNicknameInput && $options.handleNicknameInput(...args), "e3"),
+    H: common_vendor.o((...args) => $options.closeNicknameDialog && $options.closeNicknameDialog(...args), "27"),
+    I: common_vendor.o((...args) => $options.confirmNickname && $options.confirmNickname(...args), "64"),
     J: common_vendor.o(() => {
-    }, "07"),
-    K: common_vendor.o((...args) => $options.closeNicknameDialog && $options.closeNicknameDialog(...args), "e0")
+    }, "d5"),
+    K: common_vendor.o((...args) => $options.closeNicknameDialog && $options.closeNicknameDialog(...args), "e8")
   } : {});
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-41298dac"]]);

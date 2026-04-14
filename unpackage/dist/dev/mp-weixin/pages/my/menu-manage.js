@@ -123,7 +123,7 @@ const _sfc_main = {
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
     a: $data.currentCategoryId === "" ? 1 : "",
-    b: common_vendor.o(($event) => $options.selectCategory(""), "a9"),
+    b: common_vendor.o(($event) => $options.selectCategory(""), "ad"),
     c: common_vendor.f($data.categories, (category, k0, i0) => {
       return {
         a: common_vendor.t(category.name),
@@ -160,7 +160,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     })
   }, {
     e: !$options.filteredProducts.length,
-    g: common_vendor.o((...args) => $options.createProduct && $options.createProduct(...args), "d8")
+    g: common_vendor.o((...args) => $options.createProduct && $options.createProduct(...args), "70")
   });
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-575e27ad"]]);

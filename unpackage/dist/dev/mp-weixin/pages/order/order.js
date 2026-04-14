@@ -205,11 +205,11 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         r: order.id
       });
     }),
-    d: common_assets._imports_0$1
+    d: common_assets._imports_1$1
   } : {
     e: common_assets._imports_4,
     f: common_vendor.t($options.emptyText),
-    g: common_vendor.o((...args) => $options.goToOrder && $options.goToOrder(...args), "1d")
+    g: common_vendor.o((...args) => $options.goToOrder && $options.goToOrder(...args), "22")
   });
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-93207a4f"]]);
