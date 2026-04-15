@@ -1,8 +1,0 @@
-{
-  "navigationStyle": "custom",
-  "usingComponents": {
-    "product-modal": "../index/components/product-modal/product-modal",
-    "cart-bar": "../index/components/cartbar/cartbar",
-    "nomore": "../../components/nomore/nomore"
-  }
-}

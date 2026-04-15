@@ -1,7 +1,0 @@
-{
-  "component": true,
-  "usingComponents": {
-    "cart-popup": "../cart-popup/cart-popup",
-    "uni-transition": "../../../../components/uni-transition/uni-transition"
-  }
-}

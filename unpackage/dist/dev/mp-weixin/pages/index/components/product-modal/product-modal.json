@@ -1,7 +1,0 @@
-{
-  "component": true,
-  "usingComponents": {
-    "actions": "../actions/actions",
-    "modal": "../../../../components/modal/modal"
-  }
-}

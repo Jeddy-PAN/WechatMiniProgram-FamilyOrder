@@ -1,1 +1,0 @@
-<view wx:if="{{a}}" class="tui-nomore-class tui-loadmore-none data-v-6737482a"><view class="{{['data-v-6737482a', e && 'tui-nomore-dot', f && 'tui-nomore', g && 'tui-nomore-noline']}}"><view style="{{'background:' + c}}" class="{{['data-v-6737482a', d]}}">{{b}}</view></view></view>

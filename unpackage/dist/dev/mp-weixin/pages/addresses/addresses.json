@@ -1,6 +1,0 @@
-{
-  "navigationBarTitleText": "家庭成员",
-  "usingComponents": {
-    "list-cell": "../../components/list-cell/list-cell"
-  }
-}
