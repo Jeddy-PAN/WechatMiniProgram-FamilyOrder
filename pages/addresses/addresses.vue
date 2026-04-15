@@ -9,7 +9,7 @@
 				<view class="intro-title">家庭成员</view>
 				<view class="intro-text">这里只查看已经注册并加入当前家庭的小程序成员。</view>
 			</view>
-			<list-cell v-for="(member, index) in familyMembers" :key="index" :line-left="false" @tap="handleMemberTap(member)">
+			<list-cell v-for="(member, index) in displayFamilyMembers" :key="index" :line-left="false" @tap="handleMemberTap(member)">
 				<view class="address">
 					<image :src="member.avatar || '/static/images/tabbar/my.png'" class="member-avatar"></image>
 					<view class="info">
@@ -39,12 +39,16 @@
 
 <script>
 import { useAppStore } from '@/store'
+import { resolveCloudFileUrl } from '@/common/cloud-data.js'
+import { DEFAULT_MEMBER_AVATAR } from '@/common/family.js'
 
 export default {
 	data() {
 		return {
 			mode: 'view',
-			tempSelectedDiningMemberIds: []
+			tempSelectedDiningMemberIds: [],
+			displayFamilyMembers: [],
+			avatarResolveToken: 0
 		}
 	},
 	computed: {
@@ -75,9 +79,21 @@ export default {
 			return `${this.selectedDiningMembers.length}人用餐：${names}`
 		}
 	},
+	watch: {
+		familyMembers: {
+			immediate: true,
+			deep: true,
+			handler() {
+				this.syncDisplayFamilyMembers()
+			}
+		}
+	},
 	onLoad(options) {
 		this.mode = options.mode === 'select-dining' ? 'select-dining' : 'view'
 		this.tempSelectedDiningMemberIds = [...this.appStore.selectedDiningMemberIds]
+	},
+	onShow() {
+		this.syncDisplayFamilyMembers()
 	},
 	onShareAppMessage() {
 		return {
@@ -86,6 +102,31 @@ export default {
 		}
 	},
 	methods: {
+		async syncDisplayFamilyMembers() {
+			const token = Date.now()
+			this.avatarResolveToken = token
+
+			const members = Array.isArray(this.familyMembers) ? this.familyMembers : []
+			const nextMembers = await Promise.all(
+				members.map(async member => {
+					const avatar = await resolveCloudFileUrl(
+						member.avatarFileId || member.avatar || '',
+						member.avatar || DEFAULT_MEMBER_AVATAR
+					)
+
+					return {
+						...member,
+						avatar
+					}
+				})
+			)
+
+			if (this.avatarResolveToken !== token) {
+				return
+			}
+
+			this.displayFamilyMembers = nextMembers
+		},
 		isSelected(memberId) {
 			return this.selectedDiningMemberIds.includes(memberId)
 		},

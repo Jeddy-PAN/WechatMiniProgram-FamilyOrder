@@ -144,26 +144,25 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         a: product.images[0].url,
         b: common_vendor.t(product.name),
         c: common_vendor.t(product.description),
-        d: common_vendor.t($options.productSummary(product)),
-        e: common_vendor.o(($event) => $options.handleRecommendAction(product), index),
-        f: index,
-        g: common_vendor.o(($event) => $options.showProductDetailModal(product), index)
+        d: common_vendor.o(($event) => $options.handleRecommendAction(product), index),
+        e: index,
+        f: common_vendor.o(($event) => $options.showProductDetailModal(product), index)
       };
     }),
     b: common_vendor.p({
       text: "暂时没有更多推荐了，去点餐页看看完整菜单吧",
       visible: true
     }),
-    c: common_vendor.o($options.closeProductDetailModal, "e2"),
-    d: common_vendor.o($options.handleAddToCartInModal, "70"),
+    c: common_vendor.o($options.closeProductDetailModal, "b1"),
+    d: common_vendor.o($options.handleAddToCartInModal, "e8"),
     e: common_vendor.p({
       product: $data.product,
       visible: $data.productModalVisible
     }),
-    f: common_vendor.o($options.handleAddToCart, "0d"),
-    g: common_vendor.o($options.handleMinusFromCart, "83"),
-    h: common_vendor.o($options.clearCart, "2c"),
-    i: common_vendor.o($options.pay, "f4"),
+    f: common_vendor.o($options.handleAddToCart, "2e"),
+    g: common_vendor.o($options.handleMinusFromCart, "17"),
+    h: common_vendor.o($options.clearCart, "71"),
+    i: common_vendor.o($options.pay, "6a"),
     j: common_vendor.p({
       cart: $data.cart
     })

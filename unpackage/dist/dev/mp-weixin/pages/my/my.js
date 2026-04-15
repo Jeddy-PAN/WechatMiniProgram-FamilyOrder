@@ -101,10 +101,10 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     i: common_vendor.t($options.currentMember.preferences)
   } : {}, {
     j: $options.currentMember && $options.currentMember.avatar ? $options.currentMember.avatar : "/static/images/tabbar/my.png",
-    k: common_assets._imports_0$1,
+    k: common_assets._imports_0$2,
     l: common_vendor.t($options.familyMembers.length),
     m: common_vendor.o((...args) => $options.openFamilyMembers && $options.openFamilyMembers(...args), "38"),
-    n: common_assets._imports_1$2,
+    n: common_assets._imports_1$1,
     o: common_vendor.t($options.orderType === "takeout" ? "在外" : "在家吃"),
     p: common_vendor.o((...args) => $options.toggleOrderType && $options.toggleOrderType(...args), "e7"),
     q: common_assets._imports_2$1,

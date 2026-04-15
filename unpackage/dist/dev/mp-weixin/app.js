@@ -13,6 +13,7 @@ if (!Math) {
   "./pages/index/index.js";
   "./pages/mart/mart.js";
   "./pages/my/info.js";
+  "./pages/my/order-manage.js";
   "./pages/my/menu-manage.js";
   "./pages/my/menu-edit.js";
   "./pages/addresses/addresses.js";

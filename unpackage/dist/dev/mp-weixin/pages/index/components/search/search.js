@@ -270,9 +270,9 @@ if (!Math) {
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
-    a: common_assets._imports_0$6,
+    a: common_assets._imports_0$7,
     b: common_vendor.o((...args) => $options.hide && $options.hide(...args), "ce"),
-    c: common_assets._imports_1$3,
+    c: common_assets._imports_1$2,
     d: $data.inputFocus,
     e: common_vendor.o([($event) => $data.keyword = $event.detail.value, (...args) => $options.handleKeywordInput && $options.handleKeywordInput(...args)], "b0"),
     f: common_vendor.o((...args) => $options.submitSearch && $options.submitSearch(...args), "67"),
@@ -287,7 +287,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   }, $options.showRecommendSections ? common_vendor.e({
     m: $options.displayHistorySearch.length
   }, $options.displayHistorySearch.length ? {
-    n: common_assets._imports_0$5,
+    n: common_assets._imports_0$6,
     o: common_vendor.o((...args) => $options.confirmClearHistory && $options.confirmClearHistory(...args), "41"),
     p: common_vendor.f($options.displayHistorySearch, (item, index, i0) => {
       return {

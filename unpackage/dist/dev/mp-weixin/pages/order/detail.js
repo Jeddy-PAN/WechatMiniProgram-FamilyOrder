@@ -150,12 +150,12 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
     a: $options.canReorder
   }, $options.canReorder ? {
-    b: common_assets._imports_0$2,
+    b: common_assets._imports_0$3,
     c: common_vendor.o((...args) => $options.reorder && $options.reorder(...args), "25")
   } : {}, {
     d: $data.order.id
   }, $data.order.id ? common_vendor.e({
-    e: common_assets._imports_1$4,
+    e: common_assets._imports_1$3,
     f: common_vendor.t($data.order.statusText),
     g: common_vendor.t($options.statusDescription),
     h: common_vendor.n($options.statusClass),

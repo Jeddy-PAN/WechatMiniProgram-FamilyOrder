@@ -1,11 +1,15 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
 const store_index = require("../../store/index.js");
+const common_cloudData = require("../../common/cloud-data.js");
+const common_family = require("../../common/family.js");
 const _sfc_main = {
   data() {
     return {
       mode: "view",
-      tempSelectedDiningMemberIds: []
+      tempSelectedDiningMemberIds: [],
+      displayFamilyMembers: [],
+      avatarResolveToken: 0
     };
   },
   computed: {
@@ -35,9 +39,21 @@ const _sfc_main = {
       return `${this.selectedDiningMembers.length}人用餐：${names}`;
     }
   },
+  watch: {
+    familyMembers: {
+      immediate: true,
+      deep: true,
+      handler() {
+        this.syncDisplayFamilyMembers();
+      }
+    }
+  },
   onLoad(options) {
     this.mode = options.mode === "select-dining" ? "select-dining" : "view";
     this.tempSelectedDiningMemberIds = [...this.appStore.selectedDiningMemberIds];
+  },
+  onShow() {
+    this.syncDisplayFamilyMembers();
   },
   onShareAppMessage() {
     return {
@@ -46,6 +62,27 @@ const _sfc_main = {
     };
   },
   methods: {
+    async syncDisplayFamilyMembers() {
+      const token = Date.now();
+      this.avatarResolveToken = token;
+      const members = Array.isArray(this.familyMembers) ? this.familyMembers : [];
+      const nextMembers = await Promise.all(
+        members.map(async (member) => {
+          const avatar = await common_cloudData.resolveCloudFileUrl(
+            member.avatarFileId || member.avatar || "",
+            member.avatar || common_family.DEFAULT_MEMBER_AVATAR
+          );
+          return {
+            ...member,
+            avatar
+          };
+        })
+      );
+      if (this.avatarResolveToken !== token) {
+        return;
+      }
+      this.displayFamilyMembers = nextMembers;
+    },
     isSelected(memberId) {
       return this.selectedDiningMemberIds.includes(memberId);
     },
@@ -84,7 +121,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   }, $options.isSelectMode ? {
     b: common_vendor.t($options.selectedSummary)
   } : {}, {
-    c: common_vendor.f($options.familyMembers, (member, index, i0) => {
+    c: common_vendor.f($data.displayFamilyMembers, (member, index, i0) => {
       return common_vendor.e({
         a: member.avatar || "/static/images/tabbar/my.png",
         b: common_vendor.t(member.name),
@@ -108,8 +145,8 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     f: $options.isSelectMode
   }, $options.isSelectMode ? {
-    g: common_vendor.o((...args) => $options.selectAll && $options.selectAll(...args), "c1"),
-    h: common_vendor.o((...args) => $options.finishSelection && $options.finishSelection(...args), "70")
+    g: common_vendor.o((...args) => $options.selectAll && $options.selectAll(...args), "86"),
+    h: common_vendor.o((...args) => $options.finishSelection && $options.finishSelection(...args), "9c")
   } : {});
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-3b8a8cc4"]]);

@@ -77,7 +77,6 @@
 									</view>
 									<view class="description">{{ product.description }}</view>
 									<view class="price">
-										<view class="summary-text">{{ productSummary(product) }}</view>
 										<actions
 											:materials-btn="!product.is_single"
 											@materials="showProductDetailModal(product)"

@@ -12,14 +12,13 @@
 		</view>
 		<view class="you-may-also-like">
 			<view class="product" v-for="(product, index) in recommendList" :key="index" @tap="showProductDetailModal(product)">
-				<image :src="product.images[0].url" mode="widthFix"></image>
+				<image :src="product.images[0].url" mode="aspectFill" class="product-image"></image>
 				<view class="info">
 					<view class="desc">
 						<view class="title">{{ product.name }}</view>
 						<view class="sub">{{ product.description }}</view>
 					</view>
 					<view class="extra">
-						<view class="price">{{ productSummary(product) }}</view>
 						<view class="action">
 							<view class="add-btn" @tap.stop="handleRecommendAction(product)">+</view>
 						</view>
@@ -247,11 +246,16 @@ page {
 			border-radius: 24rpx 24rpx 0 0;
 		}
 
+		.product-image {
+			height: 280rpx;
+		}
+
 		.info {
 			padding: 20rpx;
 			display: flex;
 			flex-direction: column;
 			overflow: hidden;
+			min-height: 190rpx;
 
 			.desc {
 				display: flex;
@@ -259,6 +263,8 @@ page {
 
 				.title {
 					font-size: $font-size-lg;
+					line-height: 40rpx;
+					min-height: 40rpx;
 					color: #264436;
 					overflow: hidden;
 					text-overflow: ellipsis;
@@ -269,7 +275,12 @@ page {
 				.sub {
 					font-size: $font-size-sm;
 					color: $text-color-assist;
-					min-height: 70rpx;
+					line-height: 32rpx;
+					min-height: 64rpx;
+					display: -webkit-box;
+					-webkit-box-orient: vertical;
+					-webkit-line-clamp: 2;
+					overflow: hidden;
 				}
 			}
 
@@ -277,7 +288,9 @@ page {
 				margin-top: 20rpx;
 				display: flex;
 				align-items: center;
-				justify-content: space-between;
+				justify-content: flex-end;
+				min-height: 44rpx;
+				margin-top: auto;
 
 				.price {
 					color: $color-primary;

@@ -196,11 +196,11 @@ if (!Array) {
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return {
-    a: common_assets._imports_1$3,
+    a: common_assets._imports_1$2,
     b: common_vendor.o(($event) => $data.showSearch = true, "ae"),
     c: $options.orderType === "takein" ? "/static/images/common/star_normal.png" : "/static/images/order/order_icon_address.png",
     d: common_vendor.t($options.diningSummary),
-    e: common_assets._imports_1$1,
+    e: common_assets._imports_0$1,
     f: common_vendor.o((...args) => $options.selectDiningMembers && $options.selectDiningMembers(...args), "12"),
     g: $options.orderType === "takein" ? 1 : "",
     h: common_vendor.o(($event) => $options.switchOrderType("takein"), "8e"),
@@ -244,17 +244,16 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
               };
             }),
             d: common_vendor.t(product.description),
-            e: common_vendor.t($options.productSummary(product)),
-            f: common_vendor.o(($event) => $options.showProductDetailModal(product), key),
-            g: common_vendor.o(($event) => $options.handleAddToCart(product), key),
-            h: common_vendor.o(($event) => $options.handleMinusFromCart(product), key),
-            i: "74a6becf-0-" + i0 + "-" + i1,
-            j: common_vendor.p({
+            e: common_vendor.o(($event) => $options.showProductDetailModal(product), key),
+            f: common_vendor.o(($event) => $options.handleAddToCart(product), key),
+            g: common_vendor.o(($event) => $options.handleMinusFromCart(product), key),
+            h: "74a6becf-0-" + i0 + "-" + i1,
+            i: common_vendor.p({
               ["materials-btn"]: !product.is_single,
               number: $options.productCartNum(product.id)
             }),
-            k: key,
-            l: common_vendor.o(($event) => $options.showProductDetailModal(product), key)
+            j: key,
+            k: common_vendor.o(($event) => $options.showProductDetailModal(product), key)
           };
         }),
         c: index,
@@ -263,21 +262,21 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     o: $data.productsScrollTop,
     p: common_vendor.o((...args) => $options.productsScroll && $options.productsScroll(...args), "24"),
-    q: common_vendor.o($options.closeProductDetailModal, "40"),
-    r: common_vendor.o($options.handleAddToCartInModal, "54"),
+    q: common_vendor.o($options.closeProductDetailModal, "f4"),
+    r: common_vendor.o($options.handleAddToCartInModal, "78"),
     s: common_vendor.p({
       product: $data.product,
       visible: $data.productModalVisible
     }),
-    t: common_vendor.o($options.handleAddToCart, "75"),
-    v: common_vendor.o($options.handleMinusFromCart, "ed"),
-    w: common_vendor.o($options.clearCart, "e6"),
-    x: common_vendor.o($options.pay, "c1"),
+    t: common_vendor.o($options.handleAddToCart, "aa"),
+    v: common_vendor.o($options.handleMinusFromCart, "1d"),
+    w: common_vendor.o($options.clearCart, "31"),
+    x: common_vendor.o($options.pay, "ec"),
     y: common_vendor.p({
       cart: $data.cart
     }),
-    z: common_vendor.o(($event) => $data.showSearch = false, "bb"),
-    A: common_vendor.o($options.showProductDetailModal, "54"),
+    z: common_vendor.o(($event) => $data.showSearch = false, "8c"),
+    A: common_vendor.o($options.showProductDetailModal, "79"),
     B: common_vendor.p({
       show: $data.showSearch,
       categories: $data.categories

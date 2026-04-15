@@ -204,6 +204,8 @@ exports.main = async () => {
 		},
 		familyMembers: familyMembers.map(normalizeMember),
 		currentMemberId: currentMember._id,
-		selectedDiningMemberIds: [currentMember._id]
+		selectedDiningMemberIds: familyMembers.length
+			? familyMembers.map(member => member._id)
+			: [currentMember._id]
 	}
 }

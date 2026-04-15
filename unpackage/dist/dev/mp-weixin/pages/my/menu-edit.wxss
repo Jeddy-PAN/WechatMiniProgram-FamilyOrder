@@ -25,9 +25,17 @@
 /* 文章场景相关 */
 /* legacy uni-ui variable aliases for old components */
 .container.data-v-07973b2e {
-  min-height: 100vh;
-  padding: 28rpx 24rpx 150rpx;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background: #f8fcf7;
+}
+.content-scroll.data-v-07973b2e {
+  flex: 1;
+  min-height: 0;
+  box-sizing: border-box;
+  padding: 28rpx 24rpx 32rpx;
 }
 .page-header.data-v-07973b2e {
   padding: 14rpx 6rpx 22rpx;
@@ -266,11 +274,9 @@
   margin-top: 18rpx;
 }
 .footer.data-v-07973b2e {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  flex-shrink: 0;
   padding: 20rpx 24rpx 28rpx;
+  padding-bottom: calc(28rpx + env(safe-area-inset-bottom));
   background: rgba(248, 252, 247, 0.96);
   -webkit-backdrop-filter: blur(10rpx);
           backdrop-filter: blur(10rpx);

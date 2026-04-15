@@ -1,5 +1,6 @@
 <template>
 	<view class="container">
+		<scroll-view scroll-y class="content-scroll">
 		<view class="page-header">
 			<view class="title">{{ isEdit ? '编辑菜品' : '新增菜品' }}</view>
 			<view class="subtitle">维护名称、图片、标签和规格信息</view>
@@ -113,6 +114,7 @@
 				<button class="secondary-btn add-option-btn" @tap="addOptionItem(groupIndex)">新增选项</button>
 			</view>
 		</view>
+		</scroll-view>
 
 		<view class="footer">
 			<button class="save-btn" :loading="saving" @tap="save">保存菜品</button>
@@ -580,9 +582,18 @@ export default {
 
 <style lang="scss" scoped>
 .container {
-	min-height: 100vh;
-	padding: 28rpx 24rpx 150rpx;
+	height: 100vh;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
 	background: #f8fcf7;
+}
+
+.content-scroll {
+	flex: 1;
+	min-height: 0;
+	box-sizing: border-box;
+	padding: 28rpx 24rpx 32rpx;
 }
 
 .page-header {
@@ -859,11 +870,9 @@ export default {
 }
 
 .footer {
-	position: fixed;
-	left: 0;
-	right: 0;
-	bottom: 0;
+	flex-shrink: 0;
 	padding: 20rpx 24rpx 28rpx;
+	padding-bottom: calc(28rpx + env(safe-area-inset-bottom));
 	background: rgba(248, 252, 247, 0.96);
 	backdrop-filter: blur(10rpx);
 }

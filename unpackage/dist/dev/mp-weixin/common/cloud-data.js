@@ -686,6 +686,7 @@ exports.listMenuCategories = listMenuCategories;
 exports.listMenuProducts = listMenuProducts;
 exports.listOrders = listOrders;
 exports.loadCategoriesFromCloud = loadCategoriesFromCloud;
+exports.resolveCloudFileUrl = resolveCloudFileUrl;
 exports.saveMenuProduct = saveMenuProduct;
 exports.updateMenuProductStatus = updateMenuProductStatus;
 exports.updateMyProfile = updateMyProfile;
